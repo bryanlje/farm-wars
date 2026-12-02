@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Farm Wars engine tests</title>
+<style>body{font:14px/1.5 system-ui;margin:24px}.ok{color:#1a7f37}.bad{color:#c62828;font-weight:700}</style></head>
+<body>
+<h1>Engine tests</h1>
+<p>Open this page in a browser. Every line should be green. (Nothing here touches the screen code.)</p>
+<pre id="out">running…</pre>
+<script src="../data/animals.js"></script>
+<script src="../data/rounds.js"></script>
+<script src="../data/settings.js"></script>
+<script src="../engine/battle.js"></script>
+<script src="../engine/tournament.js"></script>
+<script>
+(function () {
+  var out = [], fails = 0;
+  function check(name, cond, extra) { if (!cond) fails++; out.push((cond ? 'PASS ' : 'FAIL ') + name + (extra ? '  (' + extra + ')' : '')); }
+  var E = FW.engine, A = FW.data.animals;
+  var base = E.applyEffects(A, []).stats;
+
+  // 1v1 triangle on the default stats
+  function duel(x, y) { return E.fight(base, [x], [y], { record: true }); }
+  var r = duel('cow', 'sheep');  check('cow beats sheep',   r.winner === 0, 'hp left ' + r.hpLeft);
+  r = duel('sheep', 'horse');    check('sheep beats horse', r.winner === 0, 'hp left ' + r.hpLeft);
+  r = duel('horse', 'cow');      check('horse beats cow',   r.winner === 0, 'hp left ' + r.hpLeft);
+  r = duel('cow', 'cow');        check('same speed: both strike together, mirror ends as a draw', r.winner === null);
+
+  // strike order and events
+  var d = duel('horse', 'cow');
+  var fo = d.events.filter(function (e) { return e.t === 'faceoff'; })[0];
+  check('faster animal (horse) strikes first', fo.first === 'a');
+  var firstStrike = d.events.filter(function (e) { return e.t === 'strike'; })[0];
+  check('first strike comes from the horse', firstStrike.from === 'a0' && firstStrike.dmg === base.horse.strength);
+  check('events end with an "end" event', d.events[d.events.length - 1].t === 'end');
+  var fall = d.events.filter(function (e) { return e.t === 'fall'; });
+  check('exactly one animal falls in horse vs cow', fall.length === 1 && fall[0].side === 'b');
+
+  // survivor keeps damage; next animal steps up with a new face-off
+  var l = E.fight(base, ['horse', 'sheep'], ['sheep', 'cow'], { record: true });
+  var faceoffs = l.events.filter(function (e) { return e.t === 'faceoff'; });
+  check('a new face-off happens each time an animal falls', faceoffs.length >= 2, faceoffs.length + ' face-offs');
+
+  // determinism
+  var rng1 = E.mulberry32(5), rng2 = E.mulberry32(5);
+  var L1 = E.buildLine({ cow: 3, sheep: 3, horse: 3 }, 'shuffle', rng1), L2 = E.buildLine({ cow: 3, sheep: 3, horse: 3 }, 'shuffle', rng2);
+  check('same seed gives the same shuffled line', L1.join() === L2.join());
+  check('line has the right number of animals', L1.length === 9);
+  check('fixed order is respected', E.buildLine({ cow: 1, sheep: 2, horse: 1 }, ['horse', 'cow', 'sheep']).join() === 'horse,cow,sheep,sheep');
+
+  // effects
+  var mud = FW.data.rounds.filter(function (x) { return x.id === 'mud-run'; })[0];
+  var eff = E.applyEffects(A, mud.effects);
+  check('Mud Run lowers horse speed by 6', eff.stats.horse.speed === A.horse.speed - 6);
+  check('effects report the change', eff.changes.length === 1 && eff.changes[0].animal === 'horse' && eff.changes[0].stat === 'speed');
+  var floor = E.applyEffects(A, [{ animal: 'horse', stat: 'speed', by: -99 }]);
+  check('a stat never drops below 1', floor.stats.horse.speed === 1);
+  check('effects do not change the base data', A.horse.speed === 8);
+  r = E.fight(eff.stats, ['horse'], ['cow']);
+  check('in Mud Run the cow now strikes first and beats the horse', r.winner === 1);
+
+  // schedule
+  check('3-team schedule is A-B, B-C, A-C', JSON.stringify(E.schedule(3)) === '[[0,1],[1,2],[0,2]]');
+  check('4-team schedule has 6 matches', E.schedule(4).length === 6);
+  check('2-team schedule has 1 match', E.schedule(2).length === 1);
+
+  // round
+  var teams = [
+    { name: 'A', counts: { cow: 3, sheep: 2, horse: 2 }, order: 'shuffle' },
+    { name: 'B', counts: { cow: 1, sheep: 4, horse: 2 }, order: 'shuffle' },
+    { name: 'C', counts: { cow: 2, sheep: 2, horse: 3 }, order: 'shuffle' }];
+  var round1 = E.playRound({ animals: A, effects: mud.effects, teams: teams, seed: 7, hay: FW.data.settings.hay });
+  var round2 = E.playRound({ animals: A, effects: mud.effects, teams: teams, seed: 7, hay: FW.data.settings.hay });
+  check('a round has 3 matches for 3 teams', round1.matches.length === 3);
+  check('same seed replays exactly', JSON.stringify(round1.standings) === JSON.stringify(round2.standings));
+  var pts = round1.standings.reduce(function (s, x) { return s + x.pts; }, 0);
+  check('points handed out = 2 per match (or 1+1 for a draw)', pts === 6, 'total ' + pts);
+  check('hay is handed out by rank (5/3/1 for 3 teams unless tied)', round1.standings.reduce(function (s, x) { return s + x.hay; }, 0) === 9);
+
+  // explicit (custom) lineups
+  var custom = E.playRound({ animals: A, effects: [], seed: 3, hay: FW.data.settings.hay, teams: [
+    { name: 'X', line: ['sheep', 'cow', 'horse', 'horse'] }, { name: 'Y', line: ['horse', 'horse', 'cow'] }] });
+  check('an explicit line is used exactly as given', custom.lines[0].join() === 'sheep,cow,horse,horse' && custom.lines[1].join() === 'horse,horse,cow');
+  check('a custom-lineup round still has one match for 2 teams', custom.matches.length === 1);
+
+  // ties split hay
+  var tied = E.rankStandings([{ team: 0, pts: 2, hp: 5, animals: 1 }, { team: 1, pts: 2, hp: 5, animals: 1 }, { team: 2, pts: 0, hp: 0, animals: 0 }], [5, 3, 1]);
+  check('tied teams split the hay for the places they cover', tied[0].hay === 4 && tied[1].hay === 4 && tied[2].hay === 1);
+  var tb = E.rankStandings([{ team: 0, pts: 2, hp: 5, animals: 1 }, { team: 1, pts: 2, hp: 9, animals: 2 }], [3, 1]);
+  check('tiebreak: more HP left ranks higher', tb[0].team === 1 && tb[0].rank === 1 && tb[1].rank === 2);
+
+  out.push('');
+  out.push(fails ? fails + ' FAILED' : 'ALL PASSED');
+  var pre = document.getElementById('out');
+  pre.innerHTML = out.map(function (l) { return '<span class="' + (l.indexOf('FAIL') === 0 || l.indexOf('FAILED') > 0 ? 'bad' : (l.indexOf('PASS') === 0 || l === 'ALL PASSED' ? 'ok' : '')) + '">' + l.replace(/</g, '&lt;') + '</span>'; }).join('\n');
+  document.title = fails ? 'FAILED' : 'PASSED';
+})();
+</script>
+</body></html>

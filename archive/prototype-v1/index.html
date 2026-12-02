@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm Wars</title>
+<style>
+  :root {
+    --bg: #f6f3ea; --card: #ffffff; --ink: #2b2a26; --muted: #6d6a60; --line: #e3ded0;
+    --accent: #2f7d4f; --accent-ink: #ffffff; --good: #2f7d4f; --ok: #b7791f; --bad: #b83232;
+    --good-bg: #e6f4ea; --ok-bg: #fdf3dc; --bad-bg: #fbe7e7;
+    --t0: #2f6fb7; --t1: #c2571a; --t2: #7b4bb3; --t3: #1d8a8a;
+    --bar: #5aa874; --bar-low: #d9a441; --bar-crit: #c0504d; --hit: #ffe3a3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1b1d1a; --card: #262925; --ink: #ecebe5; --muted: #a09d92; --line: #3a3d37;
+      --accent: #5fb37f; --accent-ink: #0e1a12; --good: #7bd49a; --ok: #e8b45a; --bad: #ef8a85;
+      --good-bg: #1f3427; --ok-bg: #3a3220; --bad-bg: #3d2423;
+      --t0: #6aa6ec; --t1: #f09a62; --t2: #b794e8; --t3: #5fd0d0;
+      --bar: #5fb37f; --bar-low: #d9a441; --bar-crit: #d9645f; --hit: #5a4a1e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding: 20px 16px 4px; max-width: 1180px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 26px; }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  main { max-width: 1180px; margin: 0 auto; padding: 12px 16px 48px; display: grid; gap: 16px; grid-template-columns: 1fr; }
+  @media (min-width: 960px) { main { grid-template-columns: 440px 1fr; align-items: start; } .wide { grid-column: 1 / -1; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 17px; }
+  .card h3 { margin: 16px 0 6px; font-size: 14px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  label { font-size: 13px; color: var(--muted); }
+  input, select, button { font: inherit; color: inherit; }
+  input[type=number], input[type=text], select {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; min-width: 0;
+  }
+  input[type=number] { width: 64px; }
+  select { max-width: 100%; }
+  button { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; padding: 9px 18px; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .stack { display: grid; gap: 10px; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .good { color: var(--good); } .ok { color: var(--ok); } .bad { color: var(--bad); }
+  .banner { border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+  .banner.good { background: var(--good-bg); } .banner.ok { background: var(--ok-bg); } .banner.bad { background: var(--bad-bg); }
+  .banner ul { margin: 6px 0 0; padding-left: 18px; }
+  .team { border: 1px solid var(--line); border-radius: 10px; padding: 10px; border-left-width: 5px; }
+  .team.t0 { border-left-color: var(--t0); } .team.t1 { border-left-color: var(--t1); }
+  .team.t2 { border-left-color: var(--t2); } .team.t3 { border-left-color: var(--t3); }
+  .team input[type=text] { font-weight: 600; width: 130px; }
+  .counts { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+  .counts label { display: grid; gap: 2px; justify-items: start; }
+  .winner { font-size: 20px; font-weight: 700; margin: 4px 0 10px; }
+  .rank1 td { font-weight: 600; }
+  details { margin-top: 10px; } summary { cursor: pointer; color: var(--muted); }
+  /* battle viewer */
+  .viewer { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 10px; }
+  .lane { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; min-height: 74px; margin: 6px 0; }
+  .lane-label { width: 100%; font-weight: 600; font-size: 13px; }
+  .chip { width: 64px; text-align: center; border: 2px solid var(--line); border-radius: 10px; padding: 4px 2px; background: var(--bg); }
+  .chip .emoji { font-size: 24px; line-height: 1.1; }
+  .chip.front { border-color: var(--accent); }
+  .chip.hit { background: var(--hit); }
+  .hpbar { height: 6px; background: var(--line); border-radius: 3px; margin: 2px 6px; overflow: hidden; }
+  .hpbar i { display: block; height: 100%; background: var(--bar); }
+  .hpbar i.low { background: var(--bar-low); } .hpbar i.crit { background: var(--bar-crit); }
+  .chip small { font-size: 11px; color: var(--muted); }
+  .out { align-self: center; font-size: 12px; color: var(--muted); }
+  .msg { min-height: 44px; padding: 8px 10px; background: var(--bg); border-radius: 8px; margin: 8px 0; }
+  .controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .controls input[type=range] { flex: 1; min-width: 120px; }
+  .bar { display: inline-block; height: 8px; border-radius: 4px; background: var(--bar); vertical-align: middle; }
+  .t0c { color: var(--t0); } .t1c { color: var(--t1); } .t2c { color: var(--t2); } .t3c { color: var(--t3); }
+  .fightlist button { margin: 2px 4px 2px 0; }
+  [hidden] { display: none !important; }
+  .risk { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .risk.safe, .risk.tilt { background: var(--good-bg); color: var(--good); }
+  .risk.strong { background: var(--ok-bg); color: var(--ok); }
+  .risk.wild { background: var(--bad-bg); color: var(--bad); }
+  .fightlist button.active { border-color: var(--accent); background: var(--good-bg); }
+  code { background: var(--bg); padding: 1px 5px; border-radius: 5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🌾 Farm Wars</h1>
+  <p>Set the animal stats, enter what each team sends, pick a scenario, and press Run. The balance checker tells you if your stats are lopsided.</p>
+</header>
+
+<main>
+  <div class="stack">
+    <section class="card" id="stats-card">
+      <h2>1. Animal stats</h2>
+      <div class="row">
+        <label for="preset">Preset</label>
+        <select id="preset"></select>
+      </div>
+      <p class="small muted" id="preset-note"></p>
+      <div id="stats"></div>
+      <p class="small muted">Defence is also the animal's hit points in battles. Speed only decides who strikes first.</p>
+      <div id="livecheck"></div>
+    </section>
+
+    <section class="card" id="teams-card">
+      <h2>2. Teams</h2>
+      <div class="row"><label for="teamcount">Number of teams</label><select id="teamcount"></select></div>
+      <div id="teams" class="stack" style="margin-top:10px"></div>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card" id="play-card">
+      <h2>3. Scenario</h2>
+      <div class="stack">
+        <select id="scenario"></select>
+        <p class="small muted" id="blurb" style="margin:0"></p>
+        <div class="row" id="params"></div>
+        <div class="stack" id="twistrow" hidden></div>
+        <div class="row">
+          <label>Hay multiplier <input type="number" id="mult" min="0" step="0.5" value="1"></label>
+          <label>Shuffle seed <input type="number" id="seed" min="0" value="1"></label>
+          <button class="primary" id="run">▶ Run</button>
+        </div>
+      </div>
+      <div id="results"></div>
+    </section>
+
+    <details class="card" id="rules">
+      <summary>How the battle works</summary>
+      <ol class="small">
+        <li>Each team's animals line up (front of the line first). The two front animals face off.</li>
+        <li>The one with higher <b>Speed</b> strikes first. Equal Speed: both strike together.</li>
+        <li>A strike removes the attacker's <b>Strength</b> from the defender's <b>Defence</b> (its HP).</li>
+        <li>Strikes alternate until one animal falls. The survivor stays, keeping its damage.</li>
+        <li>The next animal steps up and Speed is compared again (a new face-off).</li>
+        <li>A team is out when its line is empty. With 3-4 teams, every pair fights once (round-robin): win = 2 pts, tie = 1.</li>
+      </ol>
+    </details>
+  </div>
+
+  <section class="card wide" id="balance-card">
+    <h2>Balance checker</h2>
+    <p class="small muted" style="margin-top:0">Plays every possible mix of N animals against every other mix, in random line order, and reports whether any strategy dominates. Use it after changing stats.</p>
+    <div class="row">
+      <label>Animals per army <input type="number" id="checkN" min="2" max="9" value="6"></label>
+      <label>Fights per pairing <input type="number" id="checkRuns" min="2" max="60" value="15"></label>
+      <button class="primary" id="check">Run balance check</button>
+      <button id="compare">Compare all presets</button>
+      <button id="comparetwists">Compare all twists</button>
+    </div>
+    <div id="balance"></div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

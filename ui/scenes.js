@@ -1,0 +1,215 @@
+/* ============================================================================
+ * SCENES: everything the room sees between battles (title card, lineups, twist reveal,
+ * match schedule, standings, season board). Each function builds the scene and shows it.
+ * ========================================================================== */
+window.FW = window.FW || { data: {}, engine: {}, ui: {} };
+
+(function (UI) {
+  'use strict';
+  var D = FW.data;
+
+  function el(tag, cls, html) {
+    var d = document.createElement(tag);
+    if (cls) d.className = cls;
+    if (html != null) d.innerHTML = html;
+    return d;
+  }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  var STAT_ICON = { strength: 'strength', defence: 'defence', speed: 'speed' };
+  var STAT_CLS = { strength: 'str', defence: 'def', speed: 'spd' };
+
+  var S = UI.scenes = {};
+
+  /** replace whatever is on stage with a new scene element */
+  S.show = function (node) {
+    var host = document.getElementById('scene');
+    host.innerHTML = '';
+    node.classList.add('scene', 'enter');
+    host.appendChild(node);
+    return node;
+  };
+
+  // ---------------------------------------------------------------- home
+  S.home = function () {
+    var n = el('div', 'home');
+    n.innerHTML =
+      '<div class="home-logo"><div class="bob"><h1 class="outline">FARM WARS</h1></div><p>Open the menu to set up. Press Space to begin.</p></div>' +
+      '<div class="home-animals">' + FW.data.animalOrder.map(function (t, i) {
+        return '<div class="sprite side-' + (i === 1 ? 'b' : 'a') + '" style="--idle:' + (-i) + 's">' + UI.art.animal(t, D.teams[i % 3].color) + '</div>';
+      }).join('') + '</div>';
+    return S.show(n);
+  };
+
+  // ---------------------------------------------------------------- title + choosing
+  var pickCb = null;
+  S.title = function (round, teams, onPick) {
+    pickCb = onPick || null;
+    var n = el('div', 'title-scene');
+    var sign = el('div', 'sign drop');
+    sign.innerHTML = '<div class="kicker">Round title</div><h1 class="outline"></h1><div class="clue"></div>';
+    var h1 = sign.querySelector('h1');
+    h1.textContent = round.title;
+    h1.style.fontSize = Math.max(80, Math.min(160, Math.floor(1380 / (round.title.length * 0.7)))) + 'px';
+    sign.querySelector('.clue').textContent = round.clue ? '“' + round.clue + '”' : '';
+    n.appendChild(sign);
+    var row = el('div', 'tcards');
+    row.id = 'tcards';
+    n.appendChild(row);
+    S.show(n);
+    S.updateStatus(teams);
+    return n;
+  };
+
+  S.updateStatus = function (teams) {
+    var row = document.getElementById('tcards');
+    if (!row) return;
+    row.innerHTML = '';
+    teams.forEach(function (t) {
+      var c = el('div', 'tcard' + (t.locked ? ' ready' : '') + (pickCb ? ' pickable' : ''));
+      c.style.setProperty('--team', t.color);
+      c.innerHTML = '<span class="emb">' + t.emblem + '</span><div class="tn"></div><div class="status">' + (t.locked ? 'Locked in ✔' : 'Choosing<span class="dots"></span>') + '</div>' + (pickCb && !t.locked ? '<div class="hintrow">click to build lineup</div>' : '');
+      c.querySelector('.tn').textContent = t.name;
+      if (pickCb) c.addEventListener('click', function () { pickCb(t); });
+      row.appendChild(c);
+    });
+  };
+
+  // ---------------------------------------------------------------- lineups
+  function nums(type, eff) {
+    var base = D.animals[type], st = eff[type];
+    return '<div class="nums">' + ['strength', 'defence', 'speed'].map(function (k) {
+      var cmp = st[k] > base[k] ? ' up chg' : (st[k] < base[k] ? ' down chg' : '');
+      return '<span class="n-' + STAT_CLS[k] + cmp + '">' + st[k] + '</span>';
+    }).join('') + '</div>';
+  }
+
+  S.lineups = function (result, teams, round, showEffects) {
+    var n = el('div', 'lineups-scene');
+    var wrap = el('div', 'lineups');
+    wrap.appendChild(el('h2', 'lh outline', 'The lineups!'));
+    wrap.appendChild(el('div', 'legend', '<span class="n-str">' + UI.art.icon('strength') + ' Strength (damage)</span><span class="n-def">' + UI.art.icon('defence') + ' Defence (HP)</span><span class="n-spd">' + UI.art.icon('speed') + ' Speed (who strikes first)</span>'));
+    var eff = showEffects ? result.effective.stats : (function () { var o = {}; Object.keys(D.animals).forEach(function (t) { o[t] = { strength: D.animals[t].strength, defence: D.animals[t].defence, speed: D.animals[t].speed }; }); return o; })();
+    teams.forEach(function (t, i) {
+      var line = result.lines[i];
+      var row = el('div', 'lrow');
+      row.style.setProperty('--team', t.color);
+      var info = el('div', 'lteam', '<span class="emb">' + t.emblem + '</span><div class="tn"></div><div class="cnt">' + line.length + ' animals</div>');
+      info.querySelector('.tn').textContent = t.name;
+      row.appendChild(info);
+      var animals = el('div', 'lanimals');
+      line.forEach(function (type, k) {
+        var c = el('div', 'lcard');
+        c.style.animationDelay = (i * 0.25 + k * 0.07) + 's';
+        c.innerHTML = nums(type, eff) + '<div class="sprite side-a">' + UI.art.animal(type, t.color) + '</div>';
+        animals.appendChild(c);
+      });
+      row.appendChild(animals);
+      wrap.appendChild(row);
+    });
+    n.appendChild(wrap);
+    UI.sound.play('pop');
+    return S.show(n);
+  };
+
+  // ---------------------------------------------------------------- twist reveal
+  S.twist = function (round, effective) {
+    var n = el('div', 'twist');
+    n.appendChild(el('div', 'twist-dim'));
+    var head = el('div', 'twist-head', '<div class="big outline pop">TWIST!</div><div class="sub"></div>');
+    head.querySelector('.sub').textContent = round.reveal || '';
+    n.appendChild(head);
+    var panels = el('div', 'tpanels');
+    var delay = 0.6, sounds = [];
+    FW.data.animalOrder.forEach(function (type, i) {
+      var p = el('div', 'tp');
+      p.style.animationDelay = (0.5 + i * 0.25) + 's';
+      var base = D.animals[type], eff = effective.stats[type];
+      var html = '<div class="sprite side-a">' + UI.art.animal(type, '#f0b429') + '</div><h3>' + esc(base.name) + '</h3>';
+      var any = false;
+      ['strength', 'defence', 'speed'].forEach(function (k) {
+        var changed = eff[k] !== base[k], up = eff[k] > base[k];
+        if (changed) { any = true; sounds.push(up ? 'up' : 'down'); }
+        html += '<div class="row r-' + STAT_CLS[k] + (changed ? ' changed ' + (up ? 'up' : 'down') : '') + '">' +
+          '<span class="ic">' + UI.art.icon(STAT_ICON[k]) + '</span><span class="lab">' + D.statNames[k] + '</span><span class="val">' +
+          (changed ? '<span class="from">' + base[k] + '</span><span class="to">' + eff[k] + '</span><span class="badge">' + (eff[k] > base[k] ? '+' : '−') + Math.abs(eff[k] - base[k]) + '</span>' : '<span class="to">' + eff[k] + '</span>') +
+          '</span></div>';
+      });
+      if (!any) html += '<div class="none">No change</div>';
+      p.innerHTML = html;
+      panels.appendChild(p);
+    });
+    n.appendChild(panels);
+    S.show(n);
+    UI.sound.play('reveal');
+    UI.fx.flash('#fff6c8', 500);
+    sounds.forEach(function (s, i) { setTimeout(function () { UI.sound.play(s); }, UI.T(1500 + i * 450)); });
+    return n;
+  };
+
+  // ---------------------------------------------------------------- schedule
+  S.schedule = function (result, teams) {
+    var n = el('div', 'sched');
+    n.appendChild(el('h2', 'outline', 'Round-robin!'));
+    result.matches.forEach(function (m, i) {
+      var a = teams[m.a], b = teams[m.b];
+      var c = el('div', 'smatch');
+      c.style.animationDelay = (0.2 + i * 0.22) + 's';
+      c.innerHTML = '<span class="no">Match ' + (i + 1) + '</span><span class="tn l"></span><span class="vs">VS</span><span class="tn r"></span>';
+      var l = c.querySelector('.l'), r = c.querySelector('.r');
+      l.textContent = a.name; l.style.color = a.color; r.textContent = b.name; r.style.color = b.color;
+      n.appendChild(c);
+    });
+    UI.sound.play('drum');
+    return S.show(n);
+  };
+
+  // ---------------------------------------------------------------- standings
+  S.standings = function (result, teams, roundTitle) {
+    var n = el('div', 'stand');
+    n.appendChild(el('h2', 'outline', 'Round results'));
+    var s = result.standings.slice();                       // sorted best first
+    var order = s.length === 2 ? [s[1], s[0]] : (s.length === 3 ? [s[1], s[0], s[2]] : [s[1], s[0], s[2]].concat(s.slice(3)));
+    var pod = el('div', 'podium');
+    var N = s.length;
+    order.forEach(function (row, idx) {
+      var t = teams[row.team];
+      var col = el('div', 'pcol');
+      col.style.setProperty('--team', t.color);
+      var h = 120 + (N - row.rank) * 80;
+      col.innerHTML = (row.rank === 1 ? '<div class="crown">' + UI.art.icon('trophy') + '</div>' : '') +
+        '<div class="tag"><div class="tn"></div><div class="pts">' + row.pts + ' pts</div><div class="detail">' + row.w + ' won · ' + row.t + ' tied · ' + row.l + ' lost</div><div class="detail">' + row.animals + (row.animals === 1 ? ' animal' : ' animals') + ' · ' + row.hp + ' HP left over</div></div>' +
+        '<div class="block" style="height:' + h + 'px;animation-delay:' + (0.3 + idx * 0.25) + 's">' + ordinalHtml(row.rank) + '</div>' +
+        '<div class="hay">+' + row.hay + ' hay</div>';
+      col.querySelector('.tn').textContent = t.name;
+      pod.appendChild(col);
+    });
+    n.appendChild(pod);
+    S.show(n);
+    UI.sound.play('fanfare');
+    UI.fx.confetti(null, null, 130);
+    setTimeout(function () { UI.sound.play('cheer'); }, UI.T(600));
+    return n;
+  };
+  function ordinalHtml(r) { return r + (['th', 'st', 'nd', 'rd'][(r % 100 > 10 && r % 100 < 14) ? 0 : (r % 10 < 4 ? r % 10 : 0)]); }
+
+  // ---------------------------------------------------------------- season
+  S.season = function (teams, hay, roundsPlayed) {
+    var n = el('div', 'season');
+    n.appendChild(el('h2', 'outline', 'Hay scoreboard'));
+    var max = Math.max.apply(null, hay.concat([1]));
+    var tbl = el('div', 'stbl');
+    var order = teams.map(function (t, i) { return { t: t, i: i, v: hay[i] || 0 }; }).sort(function (a, b) { return b.v - a.v; });
+    order.forEach(function (o, k) {
+      var r = el('div', 'srow');
+      r.style.animationDelay = (k * 0.18) + 's';
+      r.style.setProperty('--team', o.t.color);
+      r.innerHTML = '<div class="tn outline"></div><div class="sbar"><i style="width:' + Math.max(4, Math.round(o.v / max * 100)) + '%"></i></div><div class="sv outline">' + o.v + ' hay</div>';
+      r.querySelector('.tn').textContent = o.t.name;
+      tbl.appendChild(r);
+    });
+    n.appendChild(tbl);
+    n.appendChild(el('div', 'note', roundsPlayed + (roundsPlayed === 1 ? ' round' : ' rounds') + ' played'));
+    UI.sound.play('pop');
+    return S.show(n);
+  };
+})(FW.ui);

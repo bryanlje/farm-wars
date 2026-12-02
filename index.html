@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm Wars</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- the show: a 1920 x 1080 stage, scaled to fit the window -->
+  <div id="stage" class="theme-meadow">
+    <div id="backdrop"></div>
+    <div id="darken"></div>
+    <div id="lightning"></div>
+    <div id="scene"></div>
+    <canvas id="weather" width="1920" height="1080"></canvas>
+    <div id="fxlayer"></div>
+  </div>
+
+  <!-- host controls: auto-hide when you stop moving the mouse -->
+  <div id="hostbar"></div>
+  <aside id="menu" aria-label="Host menu"></aside>
+  <div id="toast" role="status"></div>
+
+  <!-- data you edit -->
+  <script src="data/animals.js"></script>
+  <script src="data/teams.js"></script>
+  <script src="data/rounds.js"></script>
+  <script src="data/settings.js"></script>
+  <!-- rules (no screen code) -->
+  <script src="engine/battle.js"></script>
+  <script src="engine/tournament.js"></script>
+  <!-- screen -->
+  <script src="ui/time.js"></script>
+  <script src="ui/art.js"></script>
+  <script src="ui/sound.js"></script>
+  <script src="ui/fx.js"></script>
+  <script src="ui/backdrop.js"></script>
+  <script src="ui/director.js"></script>
+  <script src="ui/scenes.js"></script>
+  <script src="ui/builder.js"></script>
+  <script src="ui/app.js"></script>
+</body>
+</html>
