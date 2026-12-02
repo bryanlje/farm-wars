@@ -24,9 +24,11 @@ Press **F** for fullscreen. If you're mirroring your MacBook to a projector, the
 
 **The lineup builder.** The animal on the left fights first. There is no limit on the number of animals (counting is done in person). *Quick fill* sets a number of each, *Shuffle line* randomises the order. Because the screen is mirrored, the line is **blurred while building** (hover to peek); untick the box to turn that off. A new round starts with empty lineups, since animals are used up.
 
-The bar at the bottom of the screen hides itself after a few seconds. Move the mouse or press any key to bring it back.
+The bar at the bottom of the screen hides itself after a few seconds; move the mouse or press a key to bring it back. **During a battle it stays hidden** so it never covers the action: move the mouse to the bottom edge of the window (or press `H`) to bring it up; it disappears again about half a second after the mouse leaves that area. Keyboard actions (pause, skip, speed) show a small label at the bottom instead.
 
-**Shortcuts:** `Space`/`Enter` next step · `P` pause · `S` skip this fight · `R` replay the match · `1`-`4` speed (Relaxed, Moderate, Quick, Turbo) · `M` menu · `F` fullscreen · `H` hide/show the bar · `Esc` close the menu.
+**Speeds.** *Moderate* is the default. *Explain* (the slowest) and *Relaxed* are for teaching: everything moves slower, and in these two modes the screen also explains each strike: **ATTACKS** and **DEFENDS** badges, the attacker's Strength flashes, the defender's HP bar shows the sum ("8 − 4 = 4"), the caption says why the fight goes on ("Still standing, so it strikes back!") and the speed panel says why someone strikes first ("3 is higher than 2"). Speeds can be changed live from the bar or with the number keys.
+
+**Shortcuts:** `Space`/`Enter` next step · `P` pause · `S` skip this fight · `R` replay the match · `1`-`5` speed (Explain, Relaxed, Moderate, Quick, Turbo) · `M` menu · `F` fullscreen · `H` hide/show the bar · `Esc` close the menu.
 
 Sound starts after your first click or key press. Everything (teams, lineups, hay) is remembered in the browser; **Menu → Reset everything** wipes it.
 

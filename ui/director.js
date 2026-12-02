@@ -15,7 +15,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
   'use strict';
 
   // ---- stage geometry (1920 x 1080) ----
-  var FRONT = { a: { x: 760, y: 905 }, b: { x: 1160, y: 905 } };   // where the two fighting animals stand (feet)
+  var FRONT = { a: { x: 760, y: 955 }, b: { x: 1160, y: 955 } };   // where the two fighting animals stand (feet)
   var LUNGE = 150;                                                   // how far an attacker travels to reach its target
   var WORDS = ['BONK!', 'BOP!', 'WHAM!', 'THUD!', 'BAM!', 'OOF!'];
 
@@ -36,7 +36,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     var col = Math.floor(q / 2), row = q % 2;
     var gap = Math.min(100, 330 / Math.max(1, cols - 1));
     var x = f.x + dir * (310 + col * gap + (row ? gap / 2 : 0));
-    return { x: x, y: row === 0 ? 800 : 945 };
+    return { x: x, y: row === 0 ? 850 : 995 };
   }
 
   /** attack animation keyframes by move style. dir = +1 moving right, -1 moving left */
@@ -109,7 +109,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     this.speedpanel = el('div', 'speedpanel');
     this.unitsEl = el('div', 'units');
     this.benchA = el('div', 'bench side-a'); this.benchB = el('div', 'bench side-b');
-    this.caption = el('div', 'caption');
+    this.caption = el('div', 'caption off');
     this.resultEl = el('div', 'result');
     this.cam.appendChild(this.unitsEl);
     root.appendChild(this.cam);
@@ -136,6 +136,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     e.dataset.id = u.id;
     e.innerHTML =
       '<div class="inner">' +
+      '<div class="role"></div>' +
       '<div class="name">' + FW.data.animals[u.type].name + '</div>' +
       '<div class="card">' + stat('strength', 's-str', 'strength') + stat('defence', 's-def', 'defence') + stat('speed', 's-spd', 'speed') + '</div>' +
       '<div class="hpwrap"><div class="ghost"></div><div class="bar"></div><span class="hptxt"></span></div>' +
@@ -181,7 +182,36 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     });
   };
 
+  /** at slow speeds (Explain / Relaxed) the Director also explains WHY things happen */
+  Director.prototype.explaining = function () { return !UI.time.skip && UI.time.speed <= 0.7; };
+
+  Director.prototype.setRole = function (u, text, cls) {
+    var r = u.el.querySelector('.role');
+    if (r) { r.textContent = text; r.className = 'role show ' + cls; }
+  };
+  Director.prototype.clearRole = function (u) { var r = u.el.querySelector('.role'); if (r) r.className = 'role'; };
+  Director.prototype.pulse = function (u, sel) {
+    var c = u.el.querySelector(sel);
+    if (!c) return;
+    c.classList.remove('pulse'); void c.offsetWidth; c.classList.add('pulse');
+    setTimeout(function () { c.classList.remove('pulse'); }, UI.T(1700));
+  };
+  /** shows "8 - 4 = 4" on the HP bar for a moment */
+  Director.prototype.showMath = function (u, before, dmg, after) {
+    var self = this;
+    u.hptxt.textContent = before + ' − ' + dmg + (before - dmg < 0 ? ' → 0' : ' = ' + after);
+    u.hptxt.classList.add('math');
+    setTimeout(function () { u.hptxt.classList.remove('math'); u.hptxt.textContent = Math.max(0, u.hp) + ' / ' + u.max; }, UI.T(1900));
+  };
+
+  /** hide the caption: used while a bigger banner or panel is already saying the same thing */
+  Director.prototype.hush = function () {
+    UI.clearAnim(this.caption);
+    this.caption.classList.add('off');
+  };
+
   Director.prototype.say = function (text) {
+    this.caption.classList.remove('off');
     this.caption.textContent = text;
     UI.anim(this.caption, [{ transform: 'translateX(-50%) scale(.92)', opacity: 0.3 }, { transform: 'translateX(-50%) scale(1)', opacity: 1 }], 220, 'ease-out');
   };
@@ -234,7 +264,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     title.querySelector('.mb-a').style.color = this.cfg.teams[0].color;
     title.querySelector('.mb-b').style.color = this.cfg.teams[1].color;
     this.root.appendChild(title);
-    this.say(this.cfg.matchLabel + ': ' + this.cfg.teams[0].name + ' vs ' + this.cfg.teams[1].name);
+    this.hush();
     UI.sound.play('drum');
     var self2 = this;
     UI.anim(title, [{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.08)', opacity: 1, offset: .25 },
@@ -262,11 +292,12 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
         '<div class="sp-bar"><i style="width:' + Math.round((spd / maxS) * 100) + '%"></i></div></div>';
     }
     var verdict = faster ? (FW.data.animals[faster.type].name.toUpperCase() + ' STRIKES FIRST!') : 'SAME SPEED: STRIKE TOGETHER!';
-    this.speedpanel.innerHTML = side(A, ev.spdA, ev.first === 'a') + '<div class="sp-mid"><div class="sp-vs">SPEED</div><div class="sp-verdict"></div></div>' + side(B, ev.spdB, ev.first === 'b');
+    this.speedpanel.innerHTML = side(A, ev.spdA, ev.first === 'a') + '<div class="sp-mid"><div class="sp-vs">SPEED</div><div class="sp-verdict"></div><div class="sp-why"></div></div>' + side(B, ev.spdB, ev.first === 'b');
+    if (this.explaining()) this.speedpanel.querySelector('.sp-why').textContent = faster ? Math.max(ev.spdA, ev.spdB) + ' is higher than ' + Math.min(ev.spdA, ev.spdB) : 'both have speed ' + ev.spdA;
     this.speedpanel.querySelector('.sp-verdict').textContent = verdict;
     this.speedpanel.querySelector('.sp-verdict').style.color = faster ? faster.el.style.getPropertyValue('--team') : '#8a5a00';
     this.speedpanel.classList.add('show');
-    this.say(FW.data.animals[A.type].name + ' vs ' + FW.data.animals[B.type].name + ': ' + (faster ? FW.data.animals[faster.type].name + ' is faster and strikes first!' : 'same speed, so they strike together!'));
+    this.hush();
     UI.sound.play(longer ? 'ding' : 'drum');
     // ready hop + camera push
     UI.anim(A.sprite, [{ transform: tf(0, 0, 0, 1, 1) }, { transform: tf(0, -26, 0, 1.03, 1.03), offset: .4 }, { transform: tf(0, 0, 0, 1, 1) }], 420, 'ease-out');
@@ -300,7 +331,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     var big = ratio >= 0.5;
     UI.fx.burst(x, y, big ? '#ffd23f' : '#ffffff', big ? 12 : 8);
     UI.fx.word(x, y - 30, WORDS[Math.floor(Math.random() * WORDS.length)], big ? 1.25 : 1);
-    UI.fx.floater(p.x, p.y - 440, '-' + dmg, 'dmg');
+    UI.fx.floater(p.x, p.y - 470, '-' + dmg, 'dmg');
     UI.fx.shake(5 + dmg * 1.8, 280 + dmg * 20);
     UI.sound.play('bonk');
   };
@@ -312,8 +343,15 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     var dx = dir * dist;
     var mv = moveFrames(att.move, dir, dx);
     var willFall = ev.hp <= 0;
+    var explain = this.explaining(), hpBefore = tgt.hp;
     att.el.style.zIndex = 40;
-    this.say(FW.data.animals[att.type].name + ' hits ' + FW.data.animals[tgt.type].name + ' for ' + ev.dmg + '!');
+    if (explain) {
+      this.setRole(att, 'ATTACKS', 'atk'); this.setRole(tgt, 'DEFENDS', 'def');
+      this.pulse(att, '.s-str');
+      this.say(FW.data.animals[att.type].name + ' attacks! Damage = its Strength: ' + ev.dmg + '.');
+    } else {
+      this.say(FW.data.animals[att.type].name + ' hits ' + FW.data.animals[tgt.type].name + ' for ' + ev.dmg + '!');
+    }
 
     // wind-up (attacker) + brace (defender)
     UI.sound.play('whoosh');
@@ -327,12 +365,17 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     this.setHp(tgt, ev.hp);
     this.impactFx(att, tgt, ev.dmg, ev.dmg / tgt.max);
     var react = this.reactHit(tgt, dir, ev, willFall);
-    await UI.wait(tm.impact);
+    if (explain) {
+      this.showMath(tgt, hpBefore, ev.dmg, ev.hp);
+      this.say(ev.hp > 0 ? FW.data.animals[tgt.type].name + ' is still standing, so it strikes back!' : FW.data.animals[tgt.type].name + ' has no HP left: it is out!');
+    }
+    await UI.wait(tm.impact + (explain ? 450 : 0));
     // return
     await Promise.all([UI.anim(att.sprite, mv.back, tm.recover, 'ease-in-out'), react]);
     att.el.style.zIndex = 20;
+    if (explain) { this.clearRole(att); this.clearRole(tgt); }
     if (!willFall) UI.clearAnim(tgt.sprite);
-    await UI.wait(tm.gap);
+    await UI.wait(tm.gap + (explain ? 250 : 0));
   };
 
   Director.prototype.onClash = async function (ev) {
@@ -351,9 +394,14 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     UI.fx.shake(14, 400);
     UI.fx.flash('#fffbe0', 220);
     UI.sound.play('clash');
+    var hpA0 = A.hp, hpB0 = B.hp;
     this.setHp(A, ev.a.hp); this.setHp(B, ev.b.hp);
-    UI.fx.floater(this.unitPos(A).x, this.unitPos(A).y - 440, '-' + ev.a.dmg, 'dmg');
-    UI.fx.floater(this.unitPos(B).x, this.unitPos(B).y - 440, '-' + ev.b.dmg, 'dmg');
+    if (this.explaining()) {
+      this.showMath(A, hpA0, ev.a.dmg, ev.a.hp); this.showMath(B, hpB0, ev.b.dmg, ev.b.hp);
+      this.say('Both hit at once: each loses the other\'s Strength (' + ev.a.dmg + ' and ' + ev.b.dmg + ').');
+    }
+    UI.fx.floater(this.unitPos(A).x, this.unitPos(A).y - 470, '-' + ev.a.dmg, 'dmg');
+    UI.fx.floater(this.unitPos(B).x, this.unitPos(B).y - 470, '-' + ev.b.dmg, 'dmg');
     A.sprite.classList.add('hurt'); B.sprite.classList.add('hurt');
     await UI.wait(tm.impact + 120);
     await Promise.all([UI.anim(A.sprite, mA.back, tm.recover, 'ease-in-out'), UI.anim(B.sprite, mB.back, tm.recover, 'ease-in-out')]);
@@ -441,7 +489,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     this.resultEl.querySelector('.r-title').textContent = title;
     this.resultEl.querySelector('.r-sub').textContent = sub;
     this.resultEl.classList.add('show');
-    this.say(ev.winner === null ? 'It is a draw!' : cfg.teams[ev.winner].name + ' wins the match!');
+    this.hush();
     await UI.wait(700);
     UI.time.skip = wasSkip && false;
   };

@@ -48,7 +48,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     '<path class="hill mid" d="M0 640 C300 590 620 650 960 620 C1300 590 1620 650 1920 610 L1920 820 L0 820Z"/>' +
     fence() +
     '<rect class="ground" x="0" y="770" width="1920" height="310"/>' +
-    '<ellipse class="arena" cx="960" cy="925" rx="900" ry="150"/>' +
+    '<ellipse class="arena" cx="960" cy="948" rx="900" ry="150"/>' +
     '<g class="puddles"><ellipse cx="560" cy="960" rx="120" ry="20"/><ellipse cx="1360" cy="990" rx="150" ry="24"/><ellipse cx="960" cy="1020" rx="100" ry="16"/></g>' +
     '<g class="tufts">' + tufts() + '</g>' +
     '</svg>';

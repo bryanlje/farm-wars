@@ -38,9 +38,6 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
   function clamp(v, lo, hi, fb) { var n = parseInt(v, 10); return isNaN(n) ? fb : Math.max(lo, Math.min(hi, n)); }
 
   // ------------------------------------------------------------------ state
-  // demo lineups so a fresh install can be played straight away
-  var DEMO = [{ cow: 3, sheep: 2, horse: 3 }, { cow: 2, sheep: 4, horse: 2 }, { cow: 4, sheep: 1, horse: 3 }, { cow: 3, sheep: 3, horse: 2 }];
-  function demoLine(i) { return E.buildLine(DEMO[i % 4], 'shuffle', E.mulberry32(100 + i)); }
   function validLine(arr) {
     return Array.isArray(arr) ? arr.filter(function (t) { return D.animals[t]; }).slice(0, 99) : null;
   }
@@ -52,7 +49,8 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
   }
 
   function freshTeams() {
-    return D.teams.map(function (t, i) { return { name: t.name, color: t.color, emblem: t.emblem, line: demoLine(i), locked: false }; });
+    // a fresh start has empty lineups: each team builds its own
+    return D.teams.map(function (t) { return { name: t.name, color: t.color, emblem: t.emblem, line: [], locked: false }; });
   }
   function freshState() {
     return { teamCount: D.settings.teamCount, teams: freshTeams(), roundId: D.rounds[0].id, hay: [0, 0, 0, 0],
@@ -117,10 +115,9 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     bar.innerHTML = '';
     var label = PRIMARY[phase];
     if (phase === 'result') label = matchIdx < result.matches.length - 1 ? 'Next match (' + (matchIdx + 2) + ') ▶' : 'Round results ▶';
-    var spd = h('span', { class: 'spd' });
-    D.settings.paceOptions.forEach(function (o) {
-      spd.appendChild(h('button', { class: UI.time.speed === o.value ? 'active' : '', title: 'Speed ' + o.label, onclick: function () { setSpeed(o.value); } }, o.label));
-    });
+    var opts = D.settings.paceOptions;
+    var cur = opts.filter(function (o) { return o.value === UI.time.speed; })[0];
+    var spd = h('button', { class: 'speedbtn', title: 'Click to change the speed (or press 1-' + opts.length + ')', onclick: cycleSpeed }, '⏱ ' + (cur ? cur.label : UI.time.speed + '×'));
     var armed = restartArmed && Date.now() - restartArmed < 3500;
     bar.appendChild(h('button', { title: 'Menu (M)', onclick: toggleMenu }, '☰ Menu'));
     bar.appendChild(h('button', { class: 'primary', onclick: advance, disabled: busy || phase === 'battle' }, label));
@@ -129,7 +126,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     bar.appendChild(h('button', { title: 'Skip to the end of this fight (S)', disabled: phase !== 'battle', onclick: skip }, '⏭ Skip'));
     bar.appendChild(h('button', { title: 'Replay this match (R)', disabled: phase !== 'result', onclick: replay }, '↺ Replay'));
     bar.appendChild(h('button', { class: armed ? 'danger' : '', title: 'Go back to the title screen of this round. Lineups are kept so you can fix them.', disabled: phase === 'home', onclick: askRestart },
-      armed ? 'Really restart?' : '↻ Restart round'));
+      armed ? 'Really restart?' : '↻ Restart'));
     bar.appendChild(h('span', { class: 'sep' }));
     bar.appendChild(spd);
     bar.appendChild(h('span', { class: 'sep' }));
@@ -137,25 +134,45 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     bar.appendChild(h('button', { title: 'Fullscreen (F)', onclick: toggleFullscreen }, '⛶'));
   }
 
-  var hideTimer = null;
-  function showBar() {
-    var bar = $('hostbar');
-    bar.classList.remove('hide');
+  var hideTimer = null, hintTimer = null;
+  /** hide the bar after ms, unless the mouse is on it or a menu / pop-up is open */
+  function armHide(ms) {
     clearTimeout(hideTimer);
-    hideTimer = setTimeout(function () { if (!$('menu').classList.contains('open') && !UI.builder.isOpen()) bar.classList.add('hide'); }, 4000);
+    hideTimer = setTimeout(function () {
+      var bar = $('hostbar');
+      if (!$('menu').classList.contains('open') && !UI.builder.isOpen() && !bar.matches(':hover')) bar.classList.add('hide');
+    }, ms);
+  }
+  function showBar(ms) { $('hostbar').classList.remove('hide'); armHide(ms || 3000); }
+  function hideBar() { clearTimeout(hideTimer); $('hostbar').classList.add('hide'); }
+  /** a small label at the bottom for keyboard actions while the bar is hidden */
+  function hint(msg) {
+    if (!$('hostbar').classList.contains('hide')) return;
+    var k = $('keyhint'); k.textContent = msg; k.classList.add('show');
+    clearTimeout(hintTimer); hintTimer = setTimeout(function () { k.classList.remove('show'); }, 1500);
   }
 
   function setSpeed(v) { UI.time.speed = v; S.pace = v; save(); renderBar(); }
+  function cycleSpeed() {
+    var opts = D.settings.paceOptions;
+    var i = opts.findIndex(function (o) { return o.value === UI.time.speed; });
+    var o = opts[(i + 1) % opts.length];
+    setSpeed(o.value); hint('Speed: ' + o.label);
+  }
   function toggleSound() { UI.sound.setEnabled(!UI.sound.isEnabled()); S.sound = UI.sound.isEnabled(); save(); renderBar(); UI.sound.play('pop'); }
-  function togglePause() { if (phase !== 'battle') return; UI.setPaused(!UI.time.paused); renderBar(); }
-  function skip() { if (phase !== 'battle') return; UI.time.skip = true; UI.setPaused(false); renderBar(); }
+  function togglePause() { if (phase !== 'battle') return; UI.setPaused(!UI.time.paused); renderBar(); hint(UI.time.paused ? '⏸ Paused (P to continue)' : '▶ Playing'); }
+  function skip() { if (phase !== 'battle') return; UI.time.skip = true; UI.setPaused(false); renderBar(); hint('⏭ Skipping to the result…'); }
   function toggleFullscreen() {
     if (document.fullscreenElement) document.exitFullscreen();
     else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
   }
 
   // ------------------------------------------------------------------ the flow
-  function setPhase(p) { phase = p; renderBar(); if ($('menu').classList.contains('open')) buildMenu(); }
+  function setPhase(p) {
+    phase = p; renderBar();
+    if (p === 'battle') hideBar(); else if (p === 'result') showBar();
+    if ($('menu').classList.contains('open')) buildMenu();
+  }
 
   async function advance() {
     if (busy) return;
@@ -253,6 +270,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
 
   async function replay() {
     if (phase !== 'result' || busy) return;
+    hint('↺ Replaying');
     busy = true;
     try { await startMatch(matchIdx); } finally { busy = false; renderBar(); }
   }
@@ -406,7 +424,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     m.appendChild(h('h3', null, 'Reset'));
     m.appendChild(h('button', { class: 'sm', onclick: function () { if (window.confirm('Forget all saved teams, lineups and hay?')) { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } location.reload(); } } }, 'Reset everything'));
     m.appendChild(h('h3', null, 'Shortcuts'));
-    m.appendChild(h('div', { class: 'small' }, 'Space / Enter: next step · P: pause · S: skip fight · R: replay match · 1-4: speed · M: menu · F: fullscreen · H: show/hide the control bar'));
+    m.appendChild(h('div', { class: 'small' }, 'Space / Enter: next step · P: pause · S: skip fight · R: replay match · 1-5: speed · M: menu · F: fullscreen · H: show/hide the control bar (in a battle it shows when the mouse goes to the bottom edge)'));
     m.appendChild(h('div', { class: 'small', style: 'margin-top:8px' }, 'Stats, rounds and timing are edited in the data/ folder (see README.md).'));
     m.scrollTop = keepScroll;
   }
@@ -417,7 +435,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     var typing = tag === 'input' || tag === 'select' || tag === 'textarea';
     if (e.key === 'Escape') { if (UI.builder.isOpen()) UI.builder.close(false); else closeMenu(); return; }
     if (typing || UI.builder.isOpen()) return;
-    showBar();
+    if (phase !== 'battle') showBar();   // during a battle the bar stays out of the way
     var k = e.key.toLowerCase();
     if (k === ' ' || k === 'enter' || k === 'arrowright') { e.preventDefault(); advance(); }
     else if (k === 'p') togglePause();
@@ -425,8 +443,8 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     else if (k === 'r') replay();
     else if (k === 'm') toggleMenu();
     else if (k === 'f') toggleFullscreen();
-    else if (k === 'h') { var b = $('hostbar'); b.classList.toggle('hide'); }
-    else if (k >= '1' && k <= '4') { var o = D.settings.paceOptions[parseInt(k, 10) - 1]; if (o) setSpeed(o.value); }
+    else if (k === 'h') { var b = $('hostbar'); if (b.classList.contains('hide')) showBar(6000); else { hideBar(); hint('Control bar hidden (H or mouse to the bottom edge)'); } }
+    else if (k >= '1' && k <= '9') { var o = D.settings.paceOptions[parseInt(k, 10) - 1]; if (o) { setSpeed(o.value); hint('Speed: ' + o.label); } }
   }
 
   function init() {
@@ -437,7 +455,17 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     fit();
     window.addEventListener('resize', fit);
     window.addEventListener('keydown', onKey);
-    window.addEventListener('mousemove', showBar);
+    window.addEventListener('mousemove', function (e) {
+      var bar = $('hostbar'), nearBottom = e.clientY >= window.innerHeight - 110, onBar = bar.matches(':hover');
+      if (phase === 'battle') {
+        // during a battle the bar only appears at the bottom edge, and tucks away again quickly
+        if (nearBottom || onBar) showBar(2200);
+        else if (!bar.classList.contains('hide')) armHide(350);
+        return;
+      }
+      showBar();
+    });
+    $('hostbar').addEventListener('mouseleave', function () { if (phase === 'battle') armHide(500); else showBar(1500); });
     // after clicking a bar button, drop focus so Space always means "next step"
     document.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('#hostbar')) setTimeout(function () { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }, 0);

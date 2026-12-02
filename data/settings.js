@@ -13,6 +13,7 @@ FW.data.settings = {
 
   /* speed choices shown in the control bar */
   paceOptions: [
+    { label: 'Explain',  value: 0.6 },    // slow enough to follow the logic; adds on-screen explanations
     { label: 'Relaxed',  value: 0.75 },
     { label: 'Moderate', value: 1 },
     { label: 'Quick',    value: 1.6 },
