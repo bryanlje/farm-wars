@@ -120,6 +120,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     var spd = h('button', { class: 'speedbtn', title: 'Click to change the speed (or press 1-' + opts.length + ')', onclick: cycleSpeed }, '⏱ ' + (cur ? cur.label : UI.time.speed + '×'));
     var armed = restartArmed && Date.now() - restartArmed < 3500;
     bar.appendChild(h('button', { title: 'Menu (M)', onclick: toggleMenu }, '☰ Menu'));
+    bar.appendChild(h('button', { title: 'Base animal stats (A). Shows the stats before any twist', onclick: toggleStats }, 'Animal Stats'));
     bar.appendChild(h('button', { class: 'primary', onclick: advance, disabled: busy || phase === 'battle' }, label));
     bar.appendChild(h('span', { class: 'sep' }));
     bar.appendChild(h('button', { title: 'Pause / resume (P)', class: UI.time.paused ? 'on' : '', disabled: phase !== 'battle', onclick: togglePause }, UI.time.paused ? '▶ Resume' : '⏸ Pause'));
@@ -349,6 +350,33 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
   function closeMenu() { $('menu').classList.remove('open'); showBar(); }
   function toggleMenu() { if ($('menu').classList.contains('open')) closeMenu(); else openMenu(); }
 
+  // ------------------------------------------------------------------ animal stats overlay
+  // Base stats only, straight from data/animals.js. The twist is never read here, so it can't leak.
+  function statsOverlay() {
+    var o = $('statsover');
+    if (o) return o;
+    o = document.createElement('div');
+    o.id = 'statsover';
+    o.className = 'statsover';
+    o.innerHTML = '<h2>Animal stats</h2><div class="so-row"></div><div class="so-hint">Base stats, before any twist.</div>';
+    var row = o.querySelector('.so-row');
+    D.animalOrder.forEach(function (type) {
+      var a = D.animals[type];
+      var card = document.createElement('div');
+      card.className = 'so-card';
+      card.style.setProperty('--team', '#8b7a55');
+      card.innerHTML = '<div class="sprite">' + UI.art.animal(type, '#888') + '</div><b>' + a.name + '</b>' +
+        ['strength', 'defence', 'speed'].map(function (k) {
+          return '<div class="so-stat s-' + k + '">' + UI.art.icon(k) + '<span class="lab">' + D.statNames[k] + '</span><span class="val">' + a[k] + '</span></div>';
+        }).join('');
+      row.appendChild(card);
+    });
+    o.addEventListener('click', function () { o.classList.remove('show'); });
+    document.body.appendChild(o);
+    return o;
+  }
+  function toggleStats() { statsOverlay().classList.toggle('show'); }
+
   function effectText(e) {
     var n = D.animals[e.animal] ? D.animals[e.animal].name : e.animal;
     return n + ' ' + e.stat + ' ' + (e.by > 0 ? '+' : '') + e.by;
@@ -370,7 +398,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     m.appendChild(sel);
     m.appendChild(h('label', { style: 'margin-top:8px;display:flex;gap:8px;align-items:center' },
       h('input', { type: 'checkbox', checked: S.peek ? true : null, onchange: function (e) { S.peek = e.target.checked; save(); buildMenu(); } }),
-      'Show the secret effects here (the room can see this!)'));
+      'Show the secret twist effects here'));
     if (S.peek) m.appendChild(h('div', { class: 'effects' }, h('b', null, 'Secret: '), round().effects.length ? round().effects.map(effectText).join(', ') : 'no changes'));
 
     // --- teams
@@ -382,7 +410,9 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     m.appendChild(cnt);
     var editable = canEditLineups();
     m.appendChild(h('div', { class: 'small', style: 'margin:6px 0 10px' }, editable
-      ? 'Each team builds its lineup in a pop-up (click its card on screen, or use the button below). Locking only hides it from the room; lineups become final when you press Reveal lineups.'
+      // ? 'Each team builds its lineup in a pop-up (click its card on screen, or use the button below). Locking only hides it from the room; lineups become final when you press Reveal lineups.'
+      // : 'Lineups are final: they were revealed. Use ↻ Restart round to go back and change them.'));
+      ? 'Click a card on screen or use buttons below to build your lineups.'
       : 'Lineups are final: they were revealed. Use ↻ Restart round to go back and change them.'));
 
     teams().forEach(function (t) {
@@ -442,6 +472,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     else if (k === 's') skip();
     else if (k === 'r') replay();
     else if (k === 'm') toggleMenu();
+    else if (k === 'a') toggleStats();
     else if (k === 'f') toggleFullscreen();
     else if (k === 'h') { var b = $('hostbar'); if (b.classList.contains('hide')) showBar(6000); else { hideBar(); hint('Control bar hidden (H or mouse to the bottom edge)'); } }
     else if (k >= '1' && k <= '9') { var o = D.settings.paceOptions[parseInt(k, 10) - 1]; if (o) { setSpeed(o.value); hint('Speed: ' + o.label); } }

@@ -122,8 +122,8 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
       // SHUFFLE LINE (hidden for now). To bring it back, uncomment the next line and delete the live line after it:
       // '<span class="spacer"></span><button data-act="shuffle">🔀 Shuffle line</button><button data-act="clear">Clear</button></div>' +
       '<span class="spacer"></span><button data-act="clear">Clear</button></div>' +
-      '<label class="bblur"><input type="checkbox" class="blurbox"> 🙈 Hide the line from the room while building (hover to peek)</label>' +
-      '<div class="bfoot"><button class="done">Done: lock in ✔</button></div>' +
+      '<label class="bblur"><input type="checkbox" class="blurbox"> 🙈 Hide the line while building (hover to peek)</label>' +
+      '<div class="bfoot"><button class="done">Lock in ✔</button></div>' +
       '</div>';
     document.body.appendChild(root);
 
@@ -132,7 +132,12 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     D.animalOrder.forEach(function (type) {
       var p = el('div', 'ptok');
       p.draggable = true;
-      p.innerHTML = '<div class="sprite side-a">' + UI.art.animal(type, '#888') + '</div><b>' + D.animals[type].name + '</b><span class="phint">click or drag</span>';
+      var a = D.animals[type];   // base stats only (the twist is never shown here)
+      var stats = '<div class="pstats">' +
+        '<span class="ps-str">' + UI.art.icon('strength') + ' ' + a.strength + '</span>' +
+        '<span class="ps-def">' + UI.art.icon('defence') + ' ' + a.defence + '</span>' +
+        '<span class="ps-spd">' + UI.art.icon('speed') + ' ' + a.speed + '</span></div>';
+      p.innerHTML = '<div class="sprite side-a">' + UI.art.animal(type, '#888') + '</div><b>' + a.name + '</b>' + stats + '<span class="phint">click or drag</span>';
       p.addEventListener('click', function () { api.add(type); });
       p.addEventListener('dragstart', function (e) {
         drag = { kind: 'new', type: type };
@@ -196,7 +201,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
       root.style.setProperty('--team', t.color);
       root.querySelector('.emb').textContent = t.emblem;
       root.querySelector('.emb').style.background = t.color;
-      root.querySelector('h2').textContent = t.name + ': build your lineup';
+      root.querySelector('h2').textContent = t.name + "'s lineup";
       root.querySelectorAll('.shelf .ptok .sprite').forEach(function (sp, i) { sp.innerHTML = UI.art.animal(D.animalOrder[i], t.color); });
       root.querySelector('.blurbox').checked = blurOn;
       root.classList.toggle('blurred', blurOn);
