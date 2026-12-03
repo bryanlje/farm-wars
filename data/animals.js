@@ -24,10 +24,25 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
 //   horse: { name: 'Horse', strength: 4, defence: 10, speed: 8, move: 'gallop', emoji: '🐎' }
 // };
 
+// Best for equal number of animals
+// FW.data.animals = {
+//   horse: { name: 'Horse', strength: 4, defence: 11, speed: 8, move: 'gallop', emoji: '🐎' },
+//   sheep: { name: 'Sheep', strength: 6, defence: 14, speed: 3, move: 'roll', emoji: '🐑' },
+//   cow: { name: 'Cow', strength: 7, defence: 8, speed: 4, move: 'headbutt', emoji: '🐄' }
+// };
+
+// Allow optimal sequence with one less animal to best bad sequence with one more animal
+// Caveat: Horse is a gentle giant (different from before)
+// FW.data.animals = {
+//   horse: { name: 'Horse', strength: 3, defence: 16,  speed: 8, move: 'gallop',   emoji: '🐎' },
+//   sheep: { name: 'Sheep', strength: 8, defence: 14, speed: 3, move: 'roll',     emoji: '🐑' },
+//   cow:   { name: 'Cow',   strength: 7, defence: 9, speed: 4, move: 'headbutt', emoji: '🐄' }
+// };
+
 FW.data.animals = {
-  horse: { name: 'Horse', strength: 4, defence: 11, speed: 8, move: 'gallop', emoji: '🐎' },
-  sheep: { name: 'Sheep', strength: 6, defence: 14, speed: 3, move: 'roll', emoji: '🐑' },
-  cow: { name: 'Cow', strength: 7, defence: 8, speed: 4, move: 'headbutt', emoji: '🐄' }
+  horse: { name: 'Horse', strength: 6, defence: 10,  speed: 8, move: 'gallop',   emoji: '🐎' },
+  sheep: { name: 'Sheep', strength: 5, defence: 26, speed: 3, move: 'roll',     emoji: '🐑' },
+  cow:   { name: 'Cow',   strength: 9, defence: 11, speed: 4, move: 'headbutt', emoji: '🐄' }
 };
 
 /* order animals are listed in the UI */

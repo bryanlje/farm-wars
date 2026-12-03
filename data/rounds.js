@@ -35,8 +35,8 @@ FW.data.rounds = [
     effects: [{ animal: 'cow', stat: 'strength', by: +2 }, { animal: 'horse', stat: 'defence', by: -2 }] }, // Cows
 
   { id: 'thunderstorm', title: 'Thunderstorm', clue: 'Hear that rumble?', theme: 'storm',
-    reveal: 'Thunder spooks the Horses! The Cows are soaked!',
-    effects: [{ animal: 'horse', stat: 'speed', by: -5 }, { animal: 'cow', stat: 'defence', by: -2 }] }, // Sheep
+    reveal: 'Thunder spooks the Horses! The Sheep are soaked!',
+    effects: [{ animal: 'horse', stat: 'speed', by: -4 }, { animal: 'sheep', stat: 'defence', by: -2 }] }, // Cows
 
   { id: 'bull-run', title: 'Bull Run', clue: 'Hold on to your hats.', theme: 'sun',
     reveal: 'The Cows charge faster than anyone!',
