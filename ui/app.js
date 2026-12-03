@@ -204,7 +204,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
       // animals are used up each round, so every team starts the next round with an empty lineup
       S.teams.forEach(function (t) { t.locked = false; t.line = []; });
       save();
-      setTimeout(function () { toast('New round. Lineups are cleared: each team builds a fresh one.'); }, 400);
+      setTimeout(function () { toast('New round. Build your new lineup!'); }, 400);
     }
     result = null; director = null;
     SC.home();
@@ -359,7 +359,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     m.innerHTML = '';
     m.appendChild(h('button', { class: 'close', onclick: closeMenu }, '✕ Close'));
     m.appendChild(h('h2', null, 'Host menu'));
-    m.appendChild(h('div', { class: 'small' }, 'Teams can see this panel if your screen is mirrored. Close it (Esc) before the reveal.'));
+    // m.appendChild(h('div', { class: 'small' }, 'Teams can see this panel if your screen is mirrored. Close it (Esc) before the reveal.'));
 
     // --- round
     m.appendChild(h('h3', null, 'Round'));

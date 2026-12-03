@@ -71,7 +71,7 @@ button, input, select { font: inherit; }
 .sign.drop { animation: signDrop .9s cubic-bezier(.3,1.5,.5,1) both; transform-origin: top center; }
 @keyframes signDrop { 0% { transform: translateX(-50%) translateY(-700px) rotate(-6deg); } 60% { transform: translateX(-50%) translateY(20px) rotate(2deg); } 100% { transform: translateX(-50%) translateY(0) rotate(0); } }
 
-.tcards { position: absolute; left: 0; right: 0; top: 650px; display: flex; justify-content: center; gap: 56px; }
+.tcards { position: absolute; left: 0; right: 0; top: 600px; display: flex; justify-content: center; gap: 56px; }
 .tcard { width: 440px; padding: 26px 20px 22px; text-align: center; background: var(--cream); border: 8px solid var(--team); border-radius: 30px; box-shadow: 0 14px 0 rgba(0,0,0,.18); }
 .tcard .emb { display: inline-grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: var(--team); color: #fff; font-size: 56px; font-weight: 900; }
 .tcard .tn { font-size: 50px; font-weight: 900; margin-top: 8px; }

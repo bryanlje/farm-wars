@@ -19,7 +19,7 @@
 window.FW = window.FW || { data: {}, engine: {}, ui: {} };
 
 FW.data.rounds = [
-  { id: 'warm-up', title: 'Warm-Up', clue: 'A calm, ordinary day on the farm.', theme: 'meadow',
+  { id: 'standard', title: 'Standard', clue: 'A calm, ordinary day on the farm.', theme: 'meadow',
     reveal: 'No twist today. A fair fight!', effects: [] },
 
   { id: 'mud-run', title: 'Mud Run', clue: 'Watch your step…', theme: 'mud',
