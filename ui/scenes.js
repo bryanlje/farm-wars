@@ -147,6 +147,12 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
   };
 
   // ---------------------------------------------------------------- schedule
+  /** font size (px) for a team name in a schedule card: 62 for short names, smaller for long ones (~460px wide, up to 2 lines) */
+  function fitName(name) {
+    var oneLine = 460 / (Math.max(1, name.length) * 0.62);
+    if (oneLine >= 62) return 62;
+    return Math.round(Math.max(30, Math.min(62, oneLine * 1.7)));
+  }
   S.schedule = function (result, teams) {
     var n = el('div', 'sched');
     n.appendChild(el('h2', 'outline', 'Round-robin!'));
@@ -157,6 +163,9 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
       c.innerHTML = '<span class="no">Match ' + (i + 1) + '</span><span class="tn l"></span><span class="vs">VS</span><span class="tn r"></span>';
       var l = c.querySelector('.l'), r = c.querySelector('.r');
       l.textContent = a.name; l.style.color = a.color; r.textContent = b.name; r.style.color = b.color;
+      // long names: shrink the font (down to 30px) so each name fits in at most 2 lines and the card keeps its height
+      var fit = Math.min(fitName(a.name), fitName(b.name));
+      l.style.fontSize = r.style.fontSize = fit + 'px';
       n.appendChild(c);
     });
     UI.sound.play('drum');
@@ -175,7 +184,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
       var t = teams[row.team];
       var col = el('div', 'pcol');
       col.style.setProperty('--team', t.color);
-      var h = 120 + (N - row.rank) * 80;
+      var h = 180 + (N - row.rank) * 90;
       col.innerHTML = (row.rank === 1 ? '<div class="crown">' + UI.art.icon('trophy') + '</div>' : '') +
         '<div class="tag"><div class="tn"></div><div class="pts">' + row.pts + ' pts</div><div class="detail">' + row.w + ' won · ' + row.t + ' tied · ' + row.l + ' lost</div><div class="detail">' + row.animals + (row.animals === 1 ? ' animal' : ' animals') + ' · ' + row.hp + ' HP left over</div></div>' +
         '<div class="block" style="height:' + h + 'px;animation-delay:' + (0.3 + idx * 0.25) + 's">' + ordinalHtml(row.rank) + '</div>' +

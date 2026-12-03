@@ -419,7 +419,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     var armed = restartArmed && Date.now() - restartArmed < 3500;
     m.appendChild(h('div', { class: 'row' },
       h('button', { class: 'sm' + (armed ? ' danger' : ''), disabled: phase === 'home', onclick: askRestart }, armed ? 'Really restart?' : '↻ Restart this round'),
-      h('button', { class: 'sm', onclick: function () { closeMenu(); if (!busy && phase !== 'battle') toHome(false); }, disabled: busy || phase === 'battle' }, 'Abandon → home')));
+      h('button', { class: 'sm', onclick: function () { closeMenu(); if (!busy && phase !== 'battle') toHome(false); }, disabled: busy || phase === 'battle' }, 'Back to home')));
     m.appendChild(h('div', { class: 'small', style: 'margin-top:6px' }, 'Restart goes back to the title screen of this round and keeps the lineups so you can fix them. If the round was already scored, its hay is taken back.'));
     m.appendChild(h('h3', null, 'Reset'));
     m.appendChild(h('button', { class: 'sm', onclick: function () { if (window.confirm('Forget all saved teams, lineups and hay?')) { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } location.reload(); } } }, 'Reset everything'));
@@ -435,7 +435,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     var typing = tag === 'input' || tag === 'select' || tag === 'textarea';
     if (e.key === 'Escape') { if (UI.builder.isOpen()) UI.builder.close(false); else closeMenu(); return; }
     if (typing || UI.builder.isOpen()) return;
-    if (phase !== 'battle') showBar();   // during a battle the bar stays out of the way
+    // if (phase !== 'battle') showBar();   // during a battle the bar stays out of the way
     var k = e.key.toLowerCase();
     if (k === ' ' || k === 'enter' || k === 'arrowright') { e.preventDefault(); advance(); }
     else if (k === 'p') togglePause();
@@ -456,16 +456,24 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     window.addEventListener('resize', fit);
     window.addEventListener('keydown', onKey);
     window.addEventListener('mousemove', function (e) {
+      // NEW (test): the bar only appears at the bottom edge, and tucks away quickly, in every phase
       var bar = $('hostbar'), nearBottom = e.clientY >= window.innerHeight - 110, onBar = bar.matches(':hover');
-      if (phase === 'battle') {
-        // during a battle the bar only appears at the bottom edge, and tucks away again quickly
-        if (nearBottom || onBar) showBar(2200);
-        else if (!bar.classList.contains('hide')) armHide(350);
-        return;
-      }
-      showBar();
+      if (nearBottom || onBar) showBar(2200);
+      else if (!bar.classList.contains('hide')) armHide(350);
+      // ORIGINAL (battle-only edge behaviour; outside battles the bar appeared on any mouse move):
+      // var bar = $('hostbar'), nearBottom = e.clientY >= window.innerHeight - 110, onBar = bar.matches(':hover');
+      // if (phase === 'battle') {
+      //   // during a battle the bar only appears at the bottom edge, and tucks away again quickly
+      //   if (nearBottom || onBar) showBar(2200);
+      //   else if (!bar.classList.contains('hide')) armHide(350);
+      //   return;
+      // }
+      // showBar();
     });
-    $('hostbar').addEventListener('mouseleave', function () { if (phase === 'battle') armHide(500); else showBar(1500); });
+    // NEW (test): leaving the bar hides it quickly in every phase
+    $('hostbar').addEventListener('mouseleave', function () { armHide(350); });
+    // ORIGINAL:
+    // $('hostbar').addEventListener('mouseleave', function () { if (phase === 'battle') armHide(500); else showBar(1500); });
     // after clicking a bar button, drop focus so Space always means "next step"
     document.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('#hostbar')) setTimeout(function () { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }, 0);

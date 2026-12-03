@@ -487,6 +487,8 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     }
     this.resultEl.innerHTML = '<div class="r-title"></div><div class="r-sub"></div>';
     this.resultEl.querySelector('.r-title').textContent = title;
+    // long team names: shrink the font (down to 64px) and let it wrap, so it stays on screen
+    this.resultEl.querySelector('.r-title').style.fontSize = Math.round(Math.max(64, Math.min(120, 1.6 * 1500 / (title.length * 0.64)))) + 'px';
     this.resultEl.querySelector('.r-sub').textContent = sub;
     this.resultEl.classList.add('show');
     this.hush();

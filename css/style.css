@@ -71,7 +71,7 @@ button, input, select { font: inherit; }
 .sign.drop { animation: signDrop .9s cubic-bezier(.3,1.5,.5,1) both; transform-origin: top center; }
 @keyframes signDrop { 0% { transform: translateX(-50%) translateY(-700px) rotate(-6deg); } 60% { transform: translateX(-50%) translateY(20px) rotate(2deg); } 100% { transform: translateX(-50%) translateY(0) rotate(0); } }
 
-.tcards { position: absolute; left: 0; right: 0; top: 600px; display: flex; justify-content: center; gap: 56px; }
+.tcards { position: absolute; left: 0; right: 0; top: 570px; display: flex; justify-content: center; gap: 56px; }
 .tcard { width: 440px; padding: 26px 20px 22px; text-align: center; background: var(--cream); border: 8px solid var(--team); border-radius: 30px; box-shadow: 0 14px 0 rgba(0,0,0,.18); }
 .tcard .emb { display: inline-grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: var(--team); color: #fff; font-size: 56px; font-weight: 900; }
 .tcard .tn { font-size: 50px; font-weight: 900; margin-top: 8px; }
@@ -117,9 +117,9 @@ button, input, select { font: inherit; }
 .twist-head .big.pop { animation: bigPop .8s cubic-bezier(.2,1.8,.4,1) both; }
 @keyframes bigPop { from { transform: scale(.1) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
 .twist-head .sub { font-size: 70px; font-weight: 800; color: #fff; margin-top: 14px; text-shadow: 0 5px 0 rgba(0,0,0,.5); animation: fadeIn .6s .5s both; }
-.tpanels { position: absolute; left: 60px; right: 60px; top: 430px; display: flex; gap: 40px; justify-content: center; }
+.tpanels { position: absolute; left: 60px; right: 60px; top: 390px; display: flex; gap: 40px; justify-content: center; }
 .tp { width: 560px; background: var(--cream); border-radius: 34px; border: 8px solid #e8d9b0; padding: 20px 28px 26px; text-align: center; animation: tpIn .7s cubic-bezier(.3,1.5,.5,1) both; }
-@keyframes tpIn { from { transform: translateY(200px) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes tpIn { from { transform: translateY(20px) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
 .tp .sprite { width: 270px; margin: 0 auto -4px; }
 .tp h3 { margin: 0 0 8px; font-size: 54px; font-weight: 900; }
 .tp .row { display: flex; align-items: center; gap: 14px; font-size: 48px; font-weight: 800; padding: 6px 14px; border-radius: 16px; opacity: .55; }
@@ -139,15 +139,15 @@ button, input, select { font: inherit; }
 /* ---------- schedule ---------- */
 .sched { position: absolute; left: 0; right: 0; top: 120px; text-align: center; }
 .sched h2 { margin: 0 0 40px; font-size: 110px; font-weight: 900; }
-.smatch { width: 1300px; margin: 0 auto 26px; display: flex; align-items: center; justify-content: space-between; padding: 20px 50px; background: var(--cream); border-radius: 30px; border: 8px solid #e8d9b0; font-size: 62px; font-weight: 900; opacity: 0; animation: tpIn .6s cubic-bezier(.3,1.5,.5,1) both; }
-.smatch .no { font-size: 40px; color: #7a6a52; width: 160px; text-align: left; }
+.smatch { width: 1500px; height: 160px; margin: 0 auto 26px; display: flex; align-items: center; justify-content: space-between; padding: 0 50px; background: var(--cream); border-radius: 30px; border: 8px solid #e8d9b0; font-size: 62px; font-weight: 900; opacity: 0; animation: tpIn .6s cubic-bezier(.3,1.5,.5,1) both; }
+.smatch .no { font-size: 40px; color: #7a6a52; width: 180px; text-align: left; }
 .smatch .vs { font-size: 46px; color: #7a6a52; }
-.smatch .tn { flex: 1; }
+.smatch .tn { flex: 1; min-width: 0; line-height: 1.05; overflow-wrap: anywhere; }   /* long names: font size is set in scenes.js (fitName); wraps to 2 lines max-ish, card height is fixed */
 
 /* ---------- standings + season ---------- */
 .stand { position: absolute; inset: 0; }
 .stand h2, .season h2 { position: absolute; left: 0; right: 0; top: 34px; margin: 0; text-align: center; font-size: 110px; font-weight: 900; }
-.podium { position: absolute; left: 0; right: 0; top: 190px; bottom: 150px; display: flex; justify-content: center; align-items: flex-end; gap: 36px; }
+.podium { position: absolute; left: 0; right: 0; top: 190px; bottom: 100px; display: flex; justify-content: center; align-items: flex-end; gap: 36px; }
 .pcol { width: 400px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
 .pcol .tag { background: var(--cream); border: 7px solid var(--team); border-radius: 26px; padding: 12px 22px; width: 100%; box-shadow: 0 10px 0 rgba(0,0,0,.18); }
 .pcol .tag .tn { font-size: 46px; font-weight: 900; line-height: 1.05; }
@@ -160,8 +160,9 @@ button, input, select { font: inherit; }
 .pcol .crown .ico { width: 1em; height: 1em; }
 
 .season { position: absolute; inset: 0; }
-.stbl { position: absolute; left: 260px; right: 260px; top: 220px; }
+.stbl { position: absolute; left: 260px; right: 260px; top: 270px; }
 .srow { display: flex; align-items: center; gap: 28px; margin-bottom: 26px; font-size: 54px; font-weight: 900; animation: tpIn .6s cubic-bezier(.3,1.5,.5,1) both; }
+.srow:first-child { margin-top: 50px; }
 .srow .tn { width: 420px; text-align: right; }
 .srow .sbar { flex: 1; height: 86px; background: rgba(255,255,255,.45); border-radius: 43px; overflow: hidden; border: 6px solid var(--ink); }
 .srow .sbar i { display: block; height: 100%; background: var(--team); border-radius: 36px; transform-origin: left; animation: grow 1.2s .3s cubic-bezier(.3,1.1,.5,1) both; }
@@ -251,7 +252,7 @@ button, input, select { font: inherit; }
 .sp-vs { font-size: 30px; font-weight: 900; letter-spacing: .3em; color: #8a7a5a; }
 .sp-verdict { font-size: 36px; font-weight: 900; line-height: 1.08; }
 
-.caption { position: absolute; left: 50%; top: 172px; transform: translateX(-50%); width: 1060px; min-height: 62px; padding: 8px 26px; text-align: center; font-size: 34px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 800;
+.caption { position: absolute; left: 50%; top: 222px; transform: translateX(-50%); width: 1060px; min-height: 62px; padding: 8px 26px; text-align: center; font-size: 34px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 800;
   background: rgba(255,248,230,.94); border: 6px solid #e8d9b0; border-radius: 40px; z-index: 65; box-shadow: 0 8px 0 rgba(0,0,0,.2); }
 .bench { position: absolute; top: 168px; display: flex; gap: 2px; z-index: 64; max-width: 400px; flex-wrap: wrap; }
 .bench.side-a { left: 24px; } .bench.side-b { right: 24px; justify-content: flex-end; }
@@ -263,10 +264,10 @@ button, input, select { font: inherit; }
   text-shadow: 0 6px 0 rgba(0,0,0,.35), -3px -3px 0 #fff, 3px -3px 0 #fff, -3px 3px 0 #fff, 3px 3px 0 #fff; white-space: nowrap; pointer-events: none; }
 .matchbanner .mb-vs { font-size: 68px; color: #3b2a1a; text-shadow: -3px -3px 0 #fff, 3px -3px 0 #fff, -3px 3px 0 #fff, 3px 3px 0 #fff; }
 
-.result { position: absolute; left: 50%; top: 290px; transform: translateX(-50%) scale(.2); opacity: 0; z-index: 85; text-align: center; pointer-events: none; padding: 24px 90px 30px;
+.result { position: absolute; left: 50%; top: 290px; max-width: 1700px; transform: translateX(-50%) scale(.2); opacity: 0; z-index: 85; text-align: center; pointer-events: none; padding: 24px 90px 30px;
   background: var(--team, #2f6fe0); border: 10px solid #fff; border-radius: 44px; box-shadow: 0 16px 0 rgba(0,0,0,.25), 0 30px 60px rgba(0,0,0,.35); color: #fff; }
 .result.show { opacity: 1; transform: translateX(-50%) scale(1); transition: transform .7s cubic-bezier(.2,1.6,.4,1), opacity .3s; }
-.result .r-title { font-size: 120px; font-weight: 900; line-height: 1; text-shadow: 0 6px 0 rgba(0,0,0,.3); white-space: nowrap; }
+.result .r-title { font-size: 120px; font-weight: 900; line-height: 1.02; text-shadow: 0 6px 0 rgba(0,0,0,.3); overflow-wrap: anywhere; }   /* long names wrap; font size is set in director.js */
 .result .r-sub { font-size: 50px; font-weight: 800; margin-top: 8px; }
 
 /* effects layer */
