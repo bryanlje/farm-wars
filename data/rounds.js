@@ -22,6 +22,20 @@ FW.data.rounds = [
   { id: 'standard', title: 'Standard', clue: 'A calm, ordinary day on the farm.', theme: 'meadow',
     reveal: 'No twist today. A fair fight!', effects: [] },
 
+  { id: 'thunderstorm', title: 'Thunderstorm', clue: 'Hear that rumble?', theme: 'storm',
+    reveal: 'Thunder spooks the Horses! The Sheep are soaked!',
+    effects: [{ animal: 'horse', stat: 'speed', by: -4 }, { animal: 'sheep', stat: 'defence', by: -3 }] }, // Cows
+  
+  { id: 'scorching-sun', title: 'Scorching Sun', clue: 'Not a cloud in the sky.', theme: 'sun',
+    reveal: 'Woolly Sheep overheat! Cows tire. Horses love it!',
+    effects: [{ animal: 'sheep', stat: 'defence', by: -4 }, { animal: 'cow', stat: 'strength', by: -2 },
+              { animal: 'horse', stat: 'strength', by: +3 }] },  
+  
+  { id: 'winter-freeze', title: 'Winter Freeze', clue: 'Brrr! Bundle up.', theme: 'snow',
+    reveal: 'Cozy Sheep! Chilly Horses! Sluggish Cows!',
+    effects: [{ animal: 'sheep', stat: 'defence', by: +2 }, { animal: 'horse', stat: 'strength', by: -1 },
+              { animal: 'cow', stat: 'defence', by: -2 }] },                          // Sheep
+
   { id: 'mud-run', title: 'Mud Run', clue: 'Watch your step…', theme: 'mud',
     reveal: 'The Horses slip and slide in the mud!',
     effects: [{ animal: 'horse', stat: 'speed', by: -6 }] },                       // who wins: Cows
@@ -34,18 +48,9 @@ FW.data.rounds = [
     reveal: 'The Cows are fired up. The Horses are worn out!',
     effects: [{ animal: 'cow', stat: 'strength', by: +2 }, { animal: 'horse', stat: 'defence', by: -2 }] }, // Cows
 
-  { id: 'thunderstorm', title: 'Thunderstorm', clue: 'Hear that rumble?', theme: 'storm',
-    reveal: 'Thunder spooks the Horses! The Sheep are soaked!',
-    effects: [{ animal: 'horse', stat: 'speed', by: -4 }, { animal: 'sheep', stat: 'defence', by: -2 }] }, // Cows
-
   { id: 'bull-run', title: 'Bull Run', clue: 'Hold on to your hats.', theme: 'sun',
     reveal: 'The Cows charge faster than anyone!',
     effects: [{ animal: 'cow', stat: 'speed', by: +5 }] },                          // Cows
-
-  { id: 'winter-freeze', title: 'Winter Freeze', clue: 'Brrr! Bundle up.', theme: 'snow',
-    reveal: 'Cozy Sheep! Chilly Horses! Sluggish Cows!',
-    effects: [{ animal: 'sheep', stat: 'defence', by: +4 }, { animal: 'horse', stat: 'defence', by: -2 },
-              { animal: 'cow', stat: 'speed', by: -2 }] },                          // Sheep
 
   { id: 'sprint-day', title: 'Sprint Day', clue: 'On your marks…', theme: 'sun',
     reveal: 'The Horses hit hard! The Cows are out of breath!',
@@ -57,12 +62,7 @@ FW.data.rounds = [
 
   { id: 'barn-dance', title: 'Barn Dance', clue: 'Grab your partner!', theme: 'dusk',
     reveal: 'The Sheep dance faster than everyone!',
-    effects: [{ animal: 'sheep', stat: 'speed', by: +6 }] },                        // Sheep
-
-  { id: 'sunburn', title: 'Sunburn', clue: 'Not a cloud in the sky.', theme: 'sun',
-    reveal: 'Woolly Sheep overheat! Cows tire. Horses love it!',
-    effects: [{ animal: 'sheep', stat: 'defence', by: -4 }, { animal: 'cow', stat: 'defence', by: -2 },
-              { animal: 'horse', stat: 'defence', by: +2 }] },                      // Horses
+    effects: [{ animal: 'sheep', stat: 'speed', by: +6 }] },                        // Sheep                    // Horses
 
   { id: 'hay-fever', title: 'Hay Fever', clue: 'Ah… ah… ACHOO!', theme: 'meadow',
     reveal: 'Cows and Horses are too sneezy to hit hard!',

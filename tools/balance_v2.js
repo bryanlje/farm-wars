@@ -130,7 +130,7 @@
   function lineRows(xs) { return xs.map(function (r) { return '<tr><td>' + lineHtml(r.line) + ' <span class="small">' + names(r.line) + '</span></td><td>' + pct(r.rate) + '</td></tr>'; }).join(''); }
 
   function show(r, title) {
-    var out = $('out'), TOP = 8;
+    var out = $('out'), TOP = 10;
     var icon = r.level === 'good' ? '✅' : (r.level === 'ok' ? '⚠️' : '❌');
     var verdict = r.level === 'good' ? 'Balanced: every animal has a counter and no lineup dominates.' : (r.level === 'ok' ? 'Playable, with some lopsidedness.' : 'Lopsided.');
     var h = '<h2>' + title + '</h2><div class="banner ' + r.level + '"><b>' + icon + ' ' + verdict + '</b> <span class="small">(' + r.M + ' ordered lineups, ' + (r.M * (r.M - 1) / 2).toLocaleString() + ' fights)</span>' +

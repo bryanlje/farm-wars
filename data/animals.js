@@ -40,8 +40,9 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
 // };
 
 FW.data.animals = {
-  horse: { name: 'Horse', strength: 6, defence: 10,  speed: 8, move: 'gallop',   emoji: '🐎' },
-  sheep: { name: 'Sheep', strength: 5, defence: 26, speed: 3, move: 'roll',     emoji: '🐑' },
+  horse: { name: 'Horse', strength: 6, defence: 10,  speed: 7, move: 'gallop',   emoji: '🐎' },
+  // sheep: { name: 'Sheep', strength: 5, defence: 26, speed: 3, move: 'roll',     emoji: '🐑' },
+  sheep: { name: 'Sheep', strength: 5, defence: 22, speed: 3, move: 'roll',     emoji: '🐑' },
   cow:   { name: 'Cow',   strength: 9, defence: 11, speed: 4, move: 'headbutt', emoji: '🐄' }
 };
 
