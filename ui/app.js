@@ -204,7 +204,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
       // animals are used up each round, so every team starts the next round with an empty lineup
       S.teams.forEach(function (t) { t.locked = false; t.line = []; });
       save();
-      setTimeout(function () { toast('New round. Build your new lineup!'); }, 400);
+      // setTimeout(function () { toast('New round. Build your new lineup!'); }, 400);
     }
     result = null; director = null;
     SC.home();
@@ -218,7 +218,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     UI.sound.play('drum');
     SC.title(round(), teams(), openBuilder);
     setPhase('title');
-    setTimeout(function () { if (phase === 'title') toast('Teams are choosing. Click a team card (or use the menu) to build its lineup.'); }, 900);
+    // setTimeout(function () { if (phase === 'title') toast('Teams are choosing. Click a team card (or use the menu) to build its lineup.'); }, 900);
   }
 
   function toLineups() {
@@ -303,7 +303,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     if (phase === 'home') { toast('Nothing to restart yet.'); return; }
     if (restartArmed && Date.now() - restartArmed < 3500) { restartArmed = 0; restartRound(); return; }
     restartArmed = Date.now();
-    toast('Click "Really restart?" to go back to the title of this round. Lineups are kept.');
+    // toast('Click "Really restart?" to go back to the title of this round.');
     renderBar();
     if ($('menu').classList.contains('open')) buildMenu();
     setTimeout(function () { if (restartArmed && Date.now() - restartArmed >= 3500) { restartArmed = 0; renderBar(); if ($('menu').classList.contains('open')) buildMenu(); } }, 3600);
@@ -323,7 +323,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     result = null; director = null; busy = false;
     closeMenu();
     toTitle();
-    toast('Round restarted. Lineups were kept: click a team card to fix them.');
+    toast('Round restarted.');
   }
 
   // ------------------------------------------------------------------ lineup builder
@@ -479,6 +479,13 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
       if (e.target.closest && e.target.closest('#hostbar')) setTimeout(function () { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }, 0);
     });
     window.addEventListener('pointerdown', function () { UI.sound.unlock(); }, { once: true });
+    // click outside the menu to close it. Uses pointerdown (fires before the click re-renders the menu) and skips
+    // the menu itself, the control bar (its Menu button toggles), and the lineup pop-up.
+    window.addEventListener('pointerdown', function (e) {
+      if (!$('menu').classList.contains('open') || UI.builder.isOpen()) return;
+      if (e.target.closest && e.target.closest('#menu, #hostbar')) return;
+      closeMenu();
+    });
     UI.backdrop.setTheme($('stage'), 'meadow');
     SC.home();
     renderBar();

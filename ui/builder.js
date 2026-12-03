@@ -115,10 +115,13 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
       '<div class="stripwrap"><div class="strip"></div></div>' +
       '<div class="bcount"></div>' +
       '<div class="brow">' +
-      '<span class="bq">Quick fill:</span>' +
-      D.animalOrder.map(function (t) { return '<label>' + D.animals[t].emoji + ' <input type="number" min="0" max="99" value="0" data-q="' + t + '"></label>'; }).join('') +
-      '<button data-act="fill">In order</button><button data-act="fillshuf">Shuffled</button>' +
-      '<span class="spacer"></span><button data-act="shuffle">🔀 Shuffle line</button><button data-act="clear">Clear</button></div>' +
+      // QUICK FILL (hidden for now). To bring it back, uncomment these 3 lines:
+      // '<span class="bq">Quick fill:</span>' +
+      // D.animalOrder.map(function (t) { return '<label>' + D.animals[t].emoji + ' <input type="number" min="0" max="99" value="0" data-q="' + t + '"></label>'; }).join('') +
+      // '<button data-act="fill">In order</button><button data-act="fillshuf">Shuffled</button>' +
+      // SHUFFLE LINE (hidden for now). To bring it back, uncomment the next line and delete the live line after it:
+      // '<span class="spacer"></span><button data-act="shuffle">🔀 Shuffle line</button><button data-act="clear">Clear</button></div>' +
+      '<span class="spacer"></span><button data-act="clear">Clear</button></div>' +
       '<label class="bblur"><input type="checkbox" class="blurbox"> 🙈 Hide the line from the room while building (hover to peek)</label>' +
       '<div class="bfoot"><button class="done">Done: lock in ✔</button></div>' +
       '</div>';
