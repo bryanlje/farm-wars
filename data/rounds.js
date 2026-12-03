@@ -21,20 +21,20 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
 FW.data.rounds = [
   { id: 'standard', title: 'Standard', clue: 'A calm, ordinary day on the farm.', theme: 'meadow',
     reveal: 'No twist today. A fair fight!', effects: [] },
+  
+  { id: 'freezing-winter', title: 'Freezing Winter', clue: 'Brrr... Best to bundle up!', theme: 'snow',
+    reveal: 'Cozy Sheep! Chilly Horses! Sluggish Cows!',
+    effects: [{ animal: 'sheep', stat: 'defence', by: +2 }, { animal: 'horse', stat: 'strength', by: -1 },
+              { animal: 'cow', stat: 'defence', by: -2 }] },                          // Sheep
+
+  { id: 'scorching-sun', title: 'Scorching Sun', clue: 'Not a cloud in the sky!', theme: 'sun',
+    reveal: 'Woolly Sheep overheat! Cows tire. Horses love it!',
+    effects: [{ animal: 'sheep', stat: 'defence', by: -4 }, { animal: 'cow', stat: 'strength', by: -2 },
+              { animal: 'horse', stat: 'strength', by: +3 }] },  
 
   { id: 'thunderstorm', title: 'Thunderstorm', clue: 'Hear that rumble?', theme: 'storm',
     reveal: 'Thunder spooks the Horses! The Sheep are soaked!',
     effects: [{ animal: 'horse', stat: 'speed', by: -4 }, { animal: 'sheep', stat: 'defence', by: -3 }] }, // Cows
-  
-  { id: 'scorching-sun', title: 'Scorching Sun', clue: 'Not a cloud in the sky.', theme: 'sun',
-    reveal: 'Woolly Sheep overheat! Cows tire. Horses love it!',
-    effects: [{ animal: 'sheep', stat: 'defence', by: -4 }, { animal: 'cow', stat: 'strength', by: -2 },
-              { animal: 'horse', stat: 'strength', by: +3 }] },  
-  
-  { id: 'winter-freeze', title: 'Winter Freeze', clue: 'Brrr! Bundle up.', theme: 'snow',
-    reveal: 'Cozy Sheep! Chilly Horses! Sluggish Cows!',
-    effects: [{ animal: 'sheep', stat: 'defence', by: +2 }, { animal: 'horse', stat: 'strength', by: -1 },
-              { animal: 'cow', stat: 'defence', by: -2 }] },                          // Sheep
 
   { id: 'mud-run', title: 'Mud Run', clue: 'Watch your step…', theme: 'mud',
     reveal: 'The Horses slip and slide in the mud!',

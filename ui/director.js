@@ -232,7 +232,14 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
       await UI.gate();
       this.root.style.setProperty('--ts', UI.time.skip ? 0 : (1 / UI.time.speed));
       this.root.classList.toggle('skipping', UI.time.skip);
-      await this.handle(events[i]);
+      // animals that drop in the same moment (e.g. two sheep killing each other in one clash) fall together
+      if (events[i].t === 'fall') {
+        var batch = [events[i]];
+        while (i + 1 < events.length && events[i + 1].t === 'fall') batch.push(events[++i]);
+        await Promise.all(batch.map(this.handle.bind(this)));
+      } else {
+        await this.handle(events[i]);
+      }
     }
   };
 
