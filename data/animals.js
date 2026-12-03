@@ -18,10 +18,16 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
 //   horse: { name: 'Horse', strength: 3, defence: 8,  speed: 8, move: 'gallop',   emoji: '🐎' }
 // };
 
+// FW.data.animals = {
+//   cow: { name: 'Cow', strength: 7, defence: 8, speed: 4, move: 'headbutt', emoji: '🐄' },
+//   sheep: { name: 'Sheep', strength: 5, defence: 14, speed: 3, move: 'roll', emoji: '🐑' },
+//   horse: { name: 'Horse', strength: 4, defence: 10, speed: 8, move: 'gallop', emoji: '🐎' }
+// };
+
 FW.data.animals = {
-  cow: { name: 'Cow', strength: 7, defence: 8, speed: 4, move: 'headbutt', emoji: '🐄' },
-  sheep: { name: 'Sheep', strength: 5, defence: 14, speed: 3, move: 'roll', emoji: '🐑' },
-  horse: { name: 'Horse', strength: 4, defence: 10, speed: 8, move: 'gallop', emoji: '🐎' }
+  horse: { name: 'Horse', strength: 4, defence: 11, speed: 8, move: 'gallop', emoji: '🐎' },
+  sheep: { name: 'Sheep', strength: 6, defence: 14, speed: 3, move: 'roll', emoji: '🐑' },
+  cow: { name: 'Cow', strength: 7, defence: 8, speed: 4, move: 'headbutt', emoji: '🐄' }
 };
 
 /* order animals are listed in the UI */
