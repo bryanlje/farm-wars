@@ -12,14 +12,20 @@
  * ========================================================================== */
 window.FW = window.FW || { data: {}, engine: {}, ui: {} };
 
+// FW.data.animals = {
+//   cow:   { name: 'Cow',   strength: 7, defence: 6,  speed: 4, move: 'headbutt', emoji: '🐄' },
+//   sheep: { name: 'Sheep', strength: 4, defence: 12, speed: 3, move: 'roll',     emoji: '🐑' },
+//   horse: { name: 'Horse', strength: 3, defence: 8,  speed: 8, move: 'gallop',   emoji: '🐎' }
+// };
+
 FW.data.animals = {
-  cow:   { name: 'Cow',   strength: 7, defence: 6,  speed: 4, move: 'headbutt', emoji: '🐄' },
-  sheep: { name: 'Sheep', strength: 4, defence: 12, speed: 3, move: 'roll',     emoji: '🐑' },
-  horse: { name: 'Horse', strength: 3, defence: 8,  speed: 8, move: 'gallop',   emoji: '🐎' }
+  cow: { name: 'Cow', strength: 7, defence: 8, speed: 4, move: 'headbutt', emoji: '🐄' },
+  sheep: { name: 'Sheep', strength: 5, defence: 14, speed: 3, move: 'roll', emoji: '🐑' },
+  horse: { name: 'Horse', strength: 4, defence: 10, speed: 8, move: 'gallop', emoji: '🐎' }
 };
 
 /* order animals are listed in the UI */
-FW.data.animalOrder = ['cow', 'sheep', 'horse'];
+FW.data.animalOrder = ['horse', 'sheep', 'cow'];
 
 /* display names for the three stats */
-FW.data.statNames = { strength: 'Strength', defence: 'Defence', speed: 'Speed' };
+FW.data.statNames = { strength: 'Attack', defence: 'Health', speed: 'Speed' };

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Farm Wars: balance checker (uneven armies)</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 0; background: #faf6ea; color: #2b2a26; }
+  main { max-width: 1000px; margin: 0 auto; padding: 24px; }
+  h1 { margin: 0 0 4px; } h2 { margin: 22px 0 8px; } h3 { margin: 18px 0 6px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; } th, td { border: 1px solid #e6dcc0; padding: 6px 10px; text-align: left; }
+  th { background: #f1e9cf; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+  td.w { color: #1a7f37; } td.l { color: #b3261e; } td.hl, th.hl { background: #fff3c4; }
+  input[type=number] { width: 70px; padding: 5px; } input[type=text] { width: 160px; padding: 5px; font: 16px ui-monospace, monospace; letter-spacing: 2px; text-transform: uppercase; }
+  select { padding: 5px; }
+  button { padding: 8px 14px; border: 0; border-radius: 8px; background: #3a7d4f; color: #fff; font-weight: 700; cursor: pointer; margin-right: 6px; } button:disabled { opacity: .5; cursor: wait; }
+  button.alt { background: #8a7a55; }
+  .row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 12px 0; } .small { font-size: 13px; color: #6a5a42; }
+  .banner { padding: 10px 14px; border-radius: 10px; margin: 8px 0; background: #fdf0cf; }
+  pre.code { background: #2b2a26; color: #e8e2cc; padding: 12px; border-radius: 10px; overflow-x: auto; }
+</style></head><body><main>
+  <h1>Balance checker: uneven armies</h1>
+  <p class="small">A developer tool: it isn't part of the show. Like <a href="balance_v2.html">balance_v2.html</a> it plays every ordered lineup, but here one team brings <b>one more animal</b> than the other. Edit the stats to test them (nothing is saved).</p>
+  <table><thead><tr><th>Animal</th><th>Strength</th><th>Defence (HP)</th><th>Speed</th></tr></thead><tbody id="stats"></tbody></table>
+  <div class="row">
+    <label>Smaller army <input type="number" id="N" value="6" min="2" max="7"></label>
+    <span class="small">(the bigger army has one more; max 7 vs 8)</span>
+    <label>Round effects <select id="round"></select></label>
+  </div>
+  <div class="row">
+    <label>Your sequence, front first <input type="text" id="seq" placeholder="e.g. HCSHCS"></label>
+    <span class="small" id="legend"></span>
+    <button class="alt" id="fill">Use best equal-size lineup</button>
+  </div>
+  <div class="row"><button id="check">Check uneven armies</button></div>
+  <div class="small" id="status"></div>
+  <div id="out"></div>
+</main>
+<script src="../data/animals.js"></script><script src="../data/rounds.js"></script><script src="../data/settings.js"></script>
+<script src="../engine/battle.js"></script><script src="../engine/tournament.js"></script>
+<script src="balance_uneven.js"></script>
+</body></html>

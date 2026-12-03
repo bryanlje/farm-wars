@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Farm Wars: balance checker v2 (ordered lineups)</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 0; background: #faf6ea; color: #2b2a26; }
+  main { max-width: 1000px; margin: 0 auto; padding: 24px; }
+  h1 { margin: 0 0 4px; } h2 { margin: 22px 0 8px; } h3 { margin: 18px 0 6px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; } th, td { border: 1px solid #e6dcc0; padding: 6px 10px; text-align: left; }
+  th { background: #f1e9cf; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+  td.w { color: #1a7f37; } td.l { color: #b3261e; }
+  input[type=number] { width: 70px; padding: 5px; } button { padding: 8px 14px; border: 0; border-radius: 8px; background: #3a7d4f; color: #fff; font-weight: 700; cursor: pointer; margin-right: 6px; }
+  .row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 12px 0; } .small { font-size: 13px; color: #6a5a42; }
+  .banner { padding: 10px 14px; border-radius: 10px; margin: 8px 0; } .banner.good { background: #e3f4e8; } .banner.ok { background: #fdf0cf; } .banner.bad { background: #fbe3e1; }
+  pre.code { background: #2b2a26; color: #e8e2cc; padding: 12px; border-radius: 10px; overflow-x: auto; }
+</style></head><body><main>
+  <h1>Balance checker v2: any order</h1>
+  <p class="small">A developer tool: it isn't part of the show. Unlike <a href="balance.html">balance.html</a> (which only knows <i>how many</i> of each animal and shuffles the order randomly), this one plays <b>every possible ordered lineup</b> (e.g. Horse, Sheep, Horse, Cow, Cow, Horse) against every other one, so line order matters. Edit the stats to test them (nothing is saved), then copy the snippet into <code>data/animals.js</code>.</p>
+  <table><thead><tr><th>Animal</th><th>Strength</th><th>Defence (HP)</th><th>Speed</th></tr></thead><tbody id="stats"></tbody></table>
+  <div class="row">
+    <label>Animals per army <input type="number" id="N" value="6" min="2" max="8"></label>
+    <button id="check">Check these stats</button><button id="compare">Compare every round</button>
+  </div>
+  <div class="small" id="status"></div>
+  <div id="out"></div>
+</main>
+<script src="../data/animals.js"></script><script src="../data/rounds.js"></script><script src="../data/settings.js"></script>
+<script src="../engine/battle.js"></script><script src="../engine/tournament.js"></script>
+<script src="balance_v2.js"></script>
+</body></html>
