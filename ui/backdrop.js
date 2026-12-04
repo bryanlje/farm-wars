@@ -57,7 +57,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     init: function (container) { container.innerHTML = svg; },
     /** theme: meadow | mud | storm | snow | sun | dusk */
     setTheme: function (stage, theme) {
-      var themes = ['meadow', 'mud', 'storm', 'snow', 'sun', 'dusk'];
+      var themes = ['meadow', 'mud', 'swamp', 'storm', 'snow', 'sun', 'dusk'];
       themes.forEach(function (t) { stage.classList.remove('theme-' + t); });
       if (themes.indexOf(theme) < 0) theme = 'meadow';
       stage.classList.add('theme-' + theme);

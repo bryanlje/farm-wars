@@ -50,4 +50,4 @@ FW.data.animals = {
 FW.data.animalOrder = ['horse', 'sheep', 'cow'];
 
 /* display names for the three stats */
-FW.data.statNames = { strength: 'Attack', defence: 'Health', speed: 'Speed' };
+FW.data.statNames = { strength: 'Strength', defence: 'Health', speed: 'Speed' };

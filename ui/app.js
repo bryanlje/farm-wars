@@ -54,7 +54,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
   }
   function freshState() {
     return { teamCount: D.settings.teamCount, teams: freshTeams(), roundId: D.rounds[0].id, hay: [0, 0, 0, 0],
-      roundsPlayed: 0, peek: false, pace: D.settings.pace, sound: D.settings.sound, blur: true };
+      roundsPlayed: 0, peek: false, pace: D.settings.pace, sound: D.settings.sound, blur: false };
   }
   function load() {
     var s = freshState();
@@ -114,6 +114,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     var bar = $('hostbar');
     bar.innerHTML = '';
     var label = PRIMARY[phase];
+    if (phase === 'lineups' && !hasTwist()) label = 'Match schedule ▶';   // no twist this round: skip the Twist screen
     if (phase === 'result') label = matchIdx < result.matches.length - 1 ? 'Next match (' + (matchIdx + 2) + ') ▶' : 'Round results ▶';
     var opts = D.settings.paceOptions;
     var cur = opts.filter(function (o) { return o.value === UI.time.speed; })[0];
@@ -121,6 +122,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     var armed = restartArmed && Date.now() - restartArmed < 3500;
     bar.appendChild(h('button', { title: 'Menu (M)', onclick: toggleMenu }, '☰ Menu'));
     bar.appendChild(h('button', { title: 'Base animal stats (A). Shows the stats before any twist', onclick: toggleStats }, 'Animal Stats'));
+    bar.appendChild(h('button', { title: 'Back one screen (←). Not available once lineups are revealed', onclick: goBack, disabled: !canGoBack() }, '◀'));
     bar.appendChild(h('button', { class: 'primary', onclick: advance, disabled: busy || phase === 'battle' }, label));
     bar.appendChild(h('span', { class: 'sep' }));
     bar.appendChild(h('button', { title: 'Pause / resume (P)', class: UI.time.paused ? 'on' : '', disabled: phase !== 'battle', onclick: togglePause }, UI.time.paused ? '▶ Resume' : '⏸ Pause'));
@@ -183,7 +185,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
       switch (phase) {
         case 'home': toTitle(); break;
         case 'title': toLineups(); break;
-        case 'lineups': toTwist(); break;
+        case 'lineups': if (hasTwist()) toTwist(); else toSchedule(); break;
         case 'twist': toSchedule(); break;
         case 'schedule': await startMatch(0); break;
         case 'result':
@@ -214,7 +216,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
 
   function toTitle() {
     committed = false; commitDeltas = null;
-    UI.backdrop.setTheme($('stage'), 'meadow');
+    UI.backdrop.setTheme($('stage'), round().theme);   // the round's look starts here (title card)
     UI.fx.clear();
     UI.sound.play('drum');
     SC.title(round(), teams(), openBuilder);
@@ -233,6 +235,29 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
       teams: teams().map(function (t) { return { name: t.name, line: t.line }; }),
       seed: seed, hay: D.settings.hay
     });
+    SC.lineups(result, teams(), round(), false);
+    setPhase('lineups');
+  }
+
+  /** a round only has a Twist screen if it actually changes some stats (e.g. "Standard" has none) */
+  function hasTwist() {
+    var r = round();
+    return !!(r && r.effects && r.effects.length);
+  }
+
+  /** Back is allowed only on screens that don't change the round's results:
+   *  Title -> Home, Twist -> Lineups, Schedule -> Twist (or Lineups if the round has no twist).
+   *  Lineups -> Title is NOT allowed: the reveal locks the lineups and rolls the battles, so going back
+   *  and forward again would re-roll the round. */
+  function canGoBack() {
+    return !busy && (phase === 'title' || phase === 'twist' || phase === 'schedule');
+  }
+  function goBack() {
+    if (phase === 'lineups') { toast('Lineups are final once revealed, so you can\'t go back past this screen.'); return; }
+    if (!canGoBack()) return;
+    if (phase === 'title') { toHome(false); return; }
+    if (phase === 'schedule' && hasTwist()) { toTwist(); return; }
+    // twist (or a schedule with no twist): back to the lineups, using the same result (no re-roll)
     SC.lineups(result, teams(), round(), false);
     setPhase('lineups');
   }
@@ -283,6 +308,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
   }
 
   function toSeason() {
+    UI.backdrop.setTheme($('stage'), 'meadow');   // the season total goes back to the default farm look
     if (!committed) {
       commitDeltas = [];
       result.standings.forEach(function (row) {
@@ -391,7 +417,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
 
     // --- round
     m.appendChild(h('h3', null, 'Round'));
-    var sel = h('select', { onchange: function (e) { S.roundId = e.target.value; save(); buildMenu(); if (phase === 'title') SC.title(round(), teams(), openBuilder); } });
+    var sel = h('select', { onchange: function (e) { S.roundId = e.target.value; save(); buildMenu(); if (phase === 'title') { UI.backdrop.setTheme($('stage'), round().theme); SC.title(round(), teams(), openBuilder); } } });
     D.rounds.forEach(function (r, i) { sel.appendChild(h('option', { value: r.id }, (i + 1) + '. ' + r.title)); });
     sel.value = S.roundId;
     sel.disabled = !(phase === 'home' || phase === 'title');
@@ -473,6 +499,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     else if (k === 'r') replay();
     else if (k === 'm') toggleMenu();
     else if (k === 'a') toggleStats();
+    else if (k === 'arrowleft') { e.preventDefault(); goBack(); }
     else if (k === 'f') toggleFullscreen();
     else if (k === 'h') { var b = $('hostbar'); if (b.classList.contains('hide')) showBar(6000); else { hideBar(); hint('Control bar hidden (H or mouse to the bottom edge)'); } }
     else if (k >= '1' && k <= '9') { var o = D.settings.paceOptions[parseInt(k, 10) - 1]; if (o) { setSpeed(o.value); hint('Speed: ' + o.label); } }

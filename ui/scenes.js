@@ -115,7 +115,13 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
   S.twist = function (round, effective) {
     var n = el('div', 'twist');
     n.appendChild(el('div', 'twist-dim'));
-    var head = el('div', 'twist-head', '<div class="big outline pop">TWIST!</div><div class="sub"></div>');
+    // the round title is a small line ABOVE "TWIST!" (it reads like "HARVEST MOON  TWIST!"), so it is a reminder,
+    // not a competitor. Its font shrinks for very long titles so it never gets wider than the big word.
+    var head = el('div', 'twist-head', '<div class="kicker"></div><div class="big outline pop">TWIST!</div><div class="sub"></div>');
+    var title = round.title || '';
+    var kick = head.querySelector('.kicker');
+    kick.textContent = title;
+    kick.style.fontSize = Math.round(Math.max(26, Math.min(40, 1100 / (Math.max(1, title.length) * 0.78)))) + 'px';
     head.querySelector('.sub').textContent = round.reveal || '';
     n.appendChild(head);
     var panels = el('div', 'tpanels');
