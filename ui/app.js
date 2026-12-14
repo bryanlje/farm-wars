@@ -54,7 +54,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
   }
   function freshState() {
     return { teamCount: D.settings.teamCount, teams: freshTeams(), roundId: D.rounds[0].id, hay: [0, 0, 0, 0],
-      roundsPlayed: 0, peek: false, pace: D.settings.pace, sound: D.settings.sound, blur: false };
+      roundsPlayed: 0, history: [], peek: false, pace: D.settings.pace, sound: D.settings.sound, blur: false };
   }
   function load() {
     var s = freshState();
@@ -72,6 +72,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
       if (D.rounds.some(function (x) { return x.id === r.roundId; })) s.roundId = r.roundId;
       if (Array.isArray(r.hay)) s.hay = [0, 1, 2, 3].map(function (i) { return Number(r.hay[i]) || 0; });
       s.roundsPlayed = clamp(r.roundsPlayed, 0, 9999, 0);
+      if (Array.isArray(r.history)) s.history = r.history.filter(function (x) { return x && Array.isArray(x.teams) && Array.isArray(x.matches) && Array.isArray(x.standings); }).slice(-999);
       s.peek = !!r.peek;
       if (typeof r.blur === 'boolean') s.blur = r.blur;
       if (typeof r.pace === 'number' && r.pace > 0) s.pace = r.pace;
@@ -121,6 +122,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     var spd = h('button', { class: 'speedbtn', title: 'Click to change the speed (or press 1-' + opts.length + ')', onclick: cycleSpeed }, '⏱ ' + (cur ? cur.label : UI.time.speed + '×'));
     var armed = restartArmed && Date.now() - restartArmed < 3500;
     bar.appendChild(h('button', { title: 'Menu (M)', onclick: toggleMenu }, '☰ Menu'));
+    bar.appendChild(h('button', { title: 'Round history (H)', onclick: toggleHistory }, 'History'));
     bar.appendChild(h('button', { title: 'Base animal stats (A). Shows the stats before any twist', onclick: toggleStats }, 'Animal Stats'));
     bar.appendChild(h('button', { title: 'Back one screen (←). Not available once lineups are revealed', onclick: goBack, disabled: !canGoBack() }, '◀'));
     bar.appendChild(h('button', { class: 'primary', onclick: advance, disabled: busy || phase === 'battle' }, label));
@@ -307,6 +309,17 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     setPhase('standings');
   }
 
+  /** everything the history screen needs about the round just scored (copied, so later renames/edits don't change it) */
+  function snapshot() {
+    var r = round(), ts = teams();
+    return {
+      n: S.roundsPlayed, title: r.title, effects: (r.effects || []).map(effectText),
+      teams: ts.map(function (t) { return { name: t.name, color: t.color, emblem: t.emblem, line: t.line.slice() }; }),
+      matches: result.matches.map(function (m) { return { a: m.a, b: m.b, winner: m.result.winner, hpLeft: m.result.hpLeft, animalsLeft: m.result.animalsLeft }; }),
+      standings: result.standings.map(function (x) { return { team: x.team, rank: x.rank, pts: x.pts, w: x.w, t: x.t, l: x.l, hay: x.hay }; })
+    };
+  }
+
   function toSeason() {
     UI.backdrop.setTheme($('stage'), 'meadow');   // the season total goes back to the default farm look
     if (!committed) {
@@ -316,6 +329,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
         commitDeltas.push({ team: row.team, hay: row.hay });
       });
       S.roundsPlayed++;
+      S.history.push(snapshot());
       committed = true;
       save();
     }
@@ -343,6 +357,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     if (committed && commitDeltas) {           // undo hay if this round had already been scored
       commitDeltas.forEach(function (d) { S.hay[d.team] = Math.round(((S.hay[d.team] || 0) - d.hay) * 100) / 100; });
       S.roundsPlayed = Math.max(0, S.roundsPlayed - 1);
+      S.history.pop();                         // the scored round is always the latest entry
     }
     committed = false; commitDeltas = null;
     teams().forEach(function (t) { t.locked = false; });   // unlock so lineups can be fixed
@@ -400,6 +415,12 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     o.addEventListener('click', function () { o.classList.remove('show'); });
     document.body.appendChild(o);
     return o;
+  }
+  function toggleHistory() {
+    if (UI.history.isOpen()) { UI.history.close(); return; }
+    if (UI.builder.isOpen()) return;
+    closeMenu();
+    UI.history.open(S.history);
   }
   function toggleStats() { statsOverlay().classList.toggle('show'); }
 
@@ -465,10 +486,12 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     teams().forEach(function (t, i) { tbl.appendChild(h('tr', null, h('td', null, t.name), h('td', null, String(S.hay[i] || 0)))); });
     m.appendChild(tbl);
     m.appendChild(h('div', { class: 'small', style: 'margin:6px 0' }, S.roundsPlayed + ' round(s) played'));
-    m.appendChild(h('button', { class: 'sm', onclick: function () {
-      if (!window.confirm('Reset hay and rounds played?')) return;
-      S.hay = [0, 0, 0, 0]; S.roundsPlayed = 0; save(); buildMenu();
-    } }, 'Reset season'));
+    m.appendChild(h('div', { class: 'row' },
+      h('button', { class: 'sm', disabled: !S.history.length, onclick: toggleHistory }, 'Round history' + (S.history.length ? ' · ' + S.history.length : '')),
+      h('button', { class: 'sm', onclick: function () {
+        if (!window.confirm('Reset hay, rounds played and round history?')) return;
+        S.hay = [0, 0, 0, 0]; S.roundsPlayed = 0; S.history = []; save(); buildMenu();
+      } }, 'Reset season')));
 
     // --- controls
     m.appendChild(h('h3', null, 'This round'));
@@ -480,7 +503,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     m.appendChild(h('h3', null, 'Reset'));
     m.appendChild(h('button', { class: 'sm', onclick: function () { if (window.confirm('Forget all saved teams, lineups and hay?')) { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } location.reload(); } } }, 'Reset everything'));
     m.appendChild(h('h3', null, 'Shortcuts'));
-    m.appendChild(h('div', { class: 'small' }, 'Space / Enter: next step · P: pause · S: skip fight · R: replay match · 1-5: speed · M: menu · F: fullscreen · H: show/hide the control bar (in a battle it shows when the mouse goes to the bottom edge)'));
+    m.appendChild(h('div', { class: 'small' }, 'Space / Enter: next step · P: pause · S: skip fight · R: replay match · 1-5: speed · M: menu · A: animal stats · H: round history · F: fullscreen · B: show/hide the control bar (in a battle it shows when the mouse goes to the bottom edge)'));
     m.appendChild(h('div', { class: 'small', style: 'margin-top:8px' }, 'Stats, rounds and timing are edited in the data/ folder (see README.md).'));
     m.scrollTop = keepScroll;
   }
@@ -489,8 +512,16 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
   function onKey(e) {
     var tag = (e.target && e.target.tagName || '').toLowerCase();
     var typing = tag === 'input' || tag === 'select' || tag === 'textarea';
-    if (e.key === 'Escape') { if (UI.builder.isOpen()) UI.builder.close(false); else closeMenu(); return; }
+    if (e.key === 'Escape') { if (UI.history.isOpen()) UI.history.close(); else if (UI.builder.isOpen()) UI.builder.close(false); else closeMenu(); return; }
     if (typing || UI.builder.isOpen()) return;
+    if (UI.history.isOpen()) {                 // while the history is open it owns the keyboard (Space must not advance the show)
+      var hk = e.key.toLowerCase();
+      if (hk === 'h') UI.history.close();
+      else if (hk === 'arrowleft') { e.preventDefault(); UI.history.step(-1); }
+      else if (hk === 'arrowright') { e.preventDefault(); UI.history.step(1); }
+      else if (hk === ' ' || hk === 'enter') e.preventDefault();
+      return;
+    }
     // if (phase !== 'battle') showBar();   // during a battle the bar stays out of the way
     var k = e.key.toLowerCase();
     if (k === ' ' || k === 'enter' || k === 'arrowright') { e.preventDefault(); advance(); }
@@ -501,7 +532,8 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     else if (k === 'a') toggleStats();
     else if (k === 'arrowleft') { e.preventDefault(); goBack(); }
     else if (k === 'f') toggleFullscreen();
-    else if (k === 'h') { var b = $('hostbar'); if (b.classList.contains('hide')) showBar(6000); else { hideBar(); hint('Control bar hidden (H or mouse to the bottom edge)'); } }
+    else if (k === 'h') toggleHistory();
+    else if (k === 'b') { var b = $('hostbar'); if (b.classList.contains('hide')) showBar(6000); else { hideBar(); hint('Control bar hidden (B or mouse to the bottom edge)'); } }
     else if (k >= '1' && k <= '9') { var o = D.settings.paceOptions[parseInt(k, 10) - 1]; if (o) { setSpeed(o.value); hint('Speed: ' + o.label); } }
   }
 
