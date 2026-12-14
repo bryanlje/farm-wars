@@ -84,6 +84,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
   UI.sound = {
     play: function (name) {
       if (!enabled || UI.time.skip) return;
+      if (name === 'fanfare' && UI.music) UI.music.duck();   // dip the background music under fanfares
       if (!ensure()) return;
       var f = lib[name]; if (f) { try { f(); } catch (e) { /* never let sound break the show */ } }
     },

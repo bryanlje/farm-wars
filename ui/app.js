@@ -54,7 +54,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
   }
   function freshState() {
     return { teamCount: D.settings.teamCount, teams: freshTeams(), roundId: D.rounds[0].id, hay: [0, 0, 0, 0],
-      roundsPlayed: 0, history: [], peek: false, pace: D.settings.pace, sound: D.settings.sound, blur: false };
+      roundsPlayed: 0, history: [], peek: false, pace: D.settings.pace, sound: D.settings.sound, musicVol: null, blur: false };
   }
   function load() {
     var s = freshState();
@@ -77,6 +77,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
       if (typeof r.blur === 'boolean') s.blur = r.blur;
       if (typeof r.pace === 'number' && r.pace > 0) s.pace = r.pace;
       if (typeof r.sound === 'boolean') s.sound = r.sound;
+      if (typeof r.musicVol === 'number' && r.musicVol >= 0 && r.musicVol <= 1) s.musicVol = r.musicVol;
     } catch (e) { /* storage unavailable: use defaults */ }
     return s;
   }
@@ -135,7 +136,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     bar.appendChild(h('span', { class: 'sep' }));
     bar.appendChild(spd);
     bar.appendChild(h('span', { class: 'sep' }));
-    bar.appendChild(h('button', { title: 'Sound on/off', onclick: toggleSound }, UI.sound.isEnabled() ? '🔊' : '🔇'));
+    bar.appendChild(h('button', { title: 'Mute / unmute ALL sound: effects and music (N)', onclick: toggleSound }, UI.sound.isEnabled() ? '🔊' : '🔇'));
     bar.appendChild(h('button', { title: 'Fullscreen (F)', onclick: toggleFullscreen }, '⛶'));
   }
 
@@ -164,7 +165,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     var o = opts[(i + 1) % opts.length];
     setSpeed(o.value); hint('Speed: ' + o.label);
   }
-  function toggleSound() { UI.sound.setEnabled(!UI.sound.isEnabled()); S.sound = UI.sound.isEnabled(); save(); renderBar(); UI.sound.play('pop'); }
+  function toggleSound() { UI.sound.setEnabled(!UI.sound.isEnabled()); S.sound = UI.sound.isEnabled(); UI.music.setMuted(!S.sound); save(); renderBar(); UI.sound.play('pop'); }
   function togglePause() { if (phase !== 'battle') return; UI.setPaused(!UI.time.paused); renderBar(); hint(UI.time.paused ? '⏸ Paused (P to continue)' : '▶ Playing'); }
   function skip() { if (phase !== 'battle') return; UI.time.skip = true; UI.setPaused(false); renderBar(); hint('⏭ Skipping to the result…'); }
   function toggleFullscreen() {
@@ -175,13 +176,14 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
   // ------------------------------------------------------------------ the flow
   function setPhase(p) {
     phase = p; renderBar();
+    UI.music.setScreen(p, S.roundId);
     if (p === 'battle') hideBar(); else if (p === 'result') showBar();
     if ($('menu').classList.contains('open')) buildMenu();
   }
 
   async function advance() {
     if (busy) return;
-    UI.sound.unlock();
+    UI.sound.unlock(); UI.music.unlock();
     busy = true;
     try {
       switch (phase) {
@@ -448,6 +450,16 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
       'Show the secret twist effects here'));
     if (S.peek) m.appendChild(h('div', { class: 'effects' }, h('b', null, 'Secret: '), round().effects.length ? round().effects.map(effectText).join(', ') : 'no changes'));
 
+    // --- audio
+    m.appendChild(h('h3', null, 'Audio'));
+    var vlabel = h('span', null, Math.round(UI.music.volume() * 100) + '%');
+    m.appendChild(h('label', { style: 'display:flex;gap:10px;align-items:center' },
+      '🎵 Music volume',
+      h('input', { type: 'range', min: 0, max: 100, step: 1, value: Math.round(UI.music.volume() * 100), style: 'flex:1',
+        oninput: function (e) { var v = e.target.value / 100; UI.music.setVolume(v); S.musicVol = v; vlabel.textContent = e.target.value + '%'; },
+        onchange: function () { save(); } }),
+      vlabel));
+
     // --- teams
     m.appendChild(h('h3', null, 'Teams and lineups'));
     var cnt = h('select', { onchange: function (e) { S.teamCount = clamp(e.target.value, 2, 4, 3); save(); buildMenu(); if (phase === 'title') SC.updateStatus(teams()); } });
@@ -517,6 +529,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
 
   // ------------------------------------------------------------------ keyboard + init
   function onKey(e) {
+    UI.sound.unlock(); UI.music.unlock();    // any key press counts as the "first interaction" browsers require before audio
     var tag = (e.target && e.target.tagName || '').toLowerCase();
     var typing = tag === 'input' || tag === 'select' || tag === 'textarea';
     if (e.key === 'Escape') { if (UI.history.isOpen()) UI.history.close(); else if (UI.builder.isOpen()) UI.builder.close(false); else closeMenu(); return; }
@@ -533,6 +546,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     var k = e.key.toLowerCase();
     if (k === ' ' || k === 'enter' || k === 'arrowright') { e.preventDefault(); advance(); }
     else if (k === 'p') togglePause();
+    else if (k === 'n') { toggleSound(); hint(S.sound ? '🔊 Sound on' : '🔇 All sound muted'); }
     else if (k === 's') skip();
     else if (k === 'r') replay();
     else if (k === 'm') toggleMenu();
@@ -549,6 +563,9 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     UI.fx.init($('fxlayer'), $('weather'), $('scene'));
     UI.time.speed = S.pace;
     UI.sound.setEnabled(S.sound);
+    UI.music.setMuted(!S.sound);
+    if (S.musicVol != null) UI.music.setVolume(S.musicVol);
+    UI.music.setEnabled((D.music || {}).enabled !== false);   // data/music.js master switch
     fit();
     window.addEventListener('resize', fit);
     window.addEventListener('keydown', onKey);
@@ -575,7 +592,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     document.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('#hostbar')) setTimeout(function () { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }, 0);
     });
-    window.addEventListener('pointerdown', function () { UI.sound.unlock(); }, { once: true });
+    window.addEventListener('pointerdown', function () { UI.sound.unlock(); UI.music.unlock(); }, { once: true });
     // click outside the menu to close it. Uses pointerdown (fires before the click re-renders the menu) and skips
     // the menu itself, the control bar (its Menu button toggles), and the lineup pop-up.
     window.addEventListener('pointerdown', function (e) {

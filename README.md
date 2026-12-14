@@ -28,7 +28,7 @@ The bar at the bottom of the screen hides itself after a few seconds; move the m
 
 **Speeds.** *Moderate* is the default. *Explain* (the slowest) and *Relaxed* are for teaching: everything moves slower, and in these two modes the screen also explains each strike: **ATTACKS** and **DEFENDS** badges, the attacker's Strength flashes, the defender's HP bar shows the sum ("8 − 4 = 4"), the caption says why the fight goes on ("Still standing, so it strikes back!") and the speed panel says why someone strikes first ("3 is higher than 2"). Speeds can be changed live from the bar or with the number keys.
 
-**Shortcuts:** `Space`/`Enter` next step · `P` pause · `S` skip this fight · `R` replay the match · `1`-`5` speed (Explain, Relaxed, Moderate, Quick, Turbo) · `M` menu · `A` animal stats · `H` round history · `F` fullscreen · `B` hide/show the bar · `Esc` close the menu.
+**Shortcuts:** `Space`/`Enter` next step · `P` pause · `N` mute/unmute all sound · `S` skip this fight · `R` replay the match · `1`-`5` speed (Explain, Relaxed, Moderate, Quick, Turbo) · `M` menu · `A` animal stats · `H` round history · `F` fullscreen · `B` hide/show the bar · `Esc` close the menu.
 
 Sound starts after your first click or key press. Everything (teams, lineups, hay) is remembered in the browser; **Menu → Reset everything** wipes it.
 
@@ -39,6 +39,7 @@ Sound starts after your first click or key press. Everything (teams, lineups, ha
 | [data/animals.js](data/animals.js) | **Strength, Defence (= HP) and Speed** of each animal, and its attack style |
 | [data/rounds.js](data/rounds.js) | **Rounds / twists.** Title and clue (public), headline and secret stat changes, weather theme. Copy a block to add your own |
 | [data/teams.js](data/teams.js) | Default team names, colours, emblems |
+| [data/music.js](data/music.js) | **Background music**: which mp3 playlist plays on which screen (and per round). Put the mp3s in `assets/music/` |
 | [data/settings.js](data/settings.js) | Hay by rank, default pace, sound, and **every animation timing** (how long a lunge, a face-off, a "tuckered out" takes) |
 
 A round's effects look like this:
