@@ -493,6 +493,13 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
         S.hay = [0, 0, 0, 0]; S.roundsPlayed = 0; S.history = []; save(); buildMenu();
       } }, 'Reset season')));
 
+    // --- export
+    m.appendChild(h('h3', null, 'Export season'));
+    m.appendChild(h('div', { class: 'row' },
+      h('button', { class: 'sm', disabled: !S.history.length, onclick: function () { UI.exporter.pdf(S.history); } }, 'Download PDF'),
+      h('button', { class: 'sm', disabled: !S.history.length, onclick: function () { UI.exporter.xlsx(S.history); } }, 'Download Excel')));
+    m.appendChild(h('div', { class: 'small', style: 'margin-top:6px' }, 'Only scored rounds are included.'));
+
     // --- controls
     m.appendChild(h('h3', null, 'This round'));
     var armed = restartArmed && Date.now() - restartArmed < 3500;
