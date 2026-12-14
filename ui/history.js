@@ -47,9 +47,9 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     });
     html += '</div><div class="hcol">';
 
-    html += '<h4>Results</h4><table class="htable"><tr><th></th><th>Team</th><th>Pts</th><th>W-T-L</th><th>Hay won</th></tr>';
+    html += '<h4>Results</h4><table class="htable"><tr><th></th><th>Team</th><th>W-T-L</th><th>Hay won</th></tr>';
     e.standings.forEach(function (r) {
-      html += '<tr><td>' + r.rank + '</td><td>' + tn(e.teams[r.team]) + '</td><td>' + r.pts + '</td><td>' + r.w + '-' + r.t + '-' + r.l + '</td><td><b>+' + r.hay + '</b></td></tr>';
+      html += '<tr><td>' + r.rank + '</td><td>' + tn(e.teams[r.team]) + '</td><td>' + r.w + '-' + r.t + '-' + r.l + '</td><td><b>+' + r.hay + '</b></td></tr>';
     });
     html += '</table>';
 

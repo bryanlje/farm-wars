@@ -133,10 +133,10 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
       });
 
       d.heading('Results');
-      var cx = [MX, MX + 30, MX + 280, MX + 340, MX + 420];
-      d.row([{ x: cx[0], t: '#' }, { x: cx[1], t: 'Team' }, { x: cx[2], t: 'Pts' }, { x: cx[3], t: 'W-T-L' }, { x: cx[4], t: 'Hay won' }], 9, true);
+      var cx = [MX, MX + 30, MX + 300, MX + 400];
+      d.row([{ x: cx[0], t: '#' }, { x: cx[1], t: 'Team' }, { x: cx[2], t: 'W-T-L' }, { x: cx[3], t: 'Hay won' }], 9, true);
       e.standings.forEach(function (r) {
-        d.row([{ x: cx[0], t: r.rank }, { x: cx[1], t: e.teams[r.team].name, w: 240 }, { x: cx[2], t: r.pts }, { x: cx[3], t: r.w + '-' + r.t + '-' + r.l }, { x: cx[4], t: '+' + r.hay, bold: true }], 11);
+        d.row([{ x: cx[0], t: r.rank }, { x: cx[1], t: e.teams[r.team].name, w: 260 }, { x: cx[2], t: r.w + '-' + r.t + '-' + r.l }, { x: cx[3], t: '+' + r.hay, bold: true }], 11);
       });
     });
 
@@ -220,7 +220,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     var rounds = [['Round', 'Title', 'Stat changes']];
     var lineups = [['Round', 'Team', 'Lineup (front to back)', 'Animals'].concat(D.animalOrder.map(aname))];
     var matches = [['Round', 'Match', 'Team A', 'Team B', 'Winner', 'Animals left', 'HP left']];
-    var standings = [['Round', 'Rank', 'Team', 'Points', 'Wins', 'Ties', 'Losses', 'Hay won']];
+    var standings = [['Round', 'Rank', 'Team', 'Wins', 'Ties', 'Losses', 'Hay won']];
     list.forEach(function (e) {
       rounds.push([e.n, e.title, e.effects.join('; ') || 'None']);
       e.teams.forEach(function (t) {
@@ -230,7 +230,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
         var tie = !(m.winner === 0 || m.winner === 1);
         matches.push([e.n, i + 1, e.teams[m.a].name, e.teams[m.b].name, winnerName(e, m), tie ? null : m.animalsLeft, tie ? null : m.hpLeft]);
       });
-      e.standings.forEach(function (r) { standings.push([e.n, r.rank, e.teams[r.team].name, r.pts, r.w, r.t, r.l, r.hay]); });
+      e.standings.forEach(function (r) { standings.push([e.n, r.rank, e.teams[r.team].name, r.w, r.t, r.l, r.hay]); });
     });
     var sheets = [['Season', season], ['Rounds', rounds], ['Lineups', lineups], ['Matches', matches], ['Standings', standings]];
 

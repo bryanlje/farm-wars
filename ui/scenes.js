@@ -192,7 +192,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
       col.style.setProperty('--team', t.color);
       var h = 180 + (N - row.rank) * 90;
       col.innerHTML = (row.rank === 1 ? '<div class="crown">' + UI.art.icon('trophy') + '</div>' : '') +
-        '<div class="tag"><div class="tn"></div><div class="pts">' + row.pts + ' pts</div><div class="detail">' + row.w + ' won · ' + row.t + ' tied · ' + row.l + ' lost</div><div class="detail">' + row.animals + (row.animals === 1 ? ' animal' : ' animals') + ' · ' + row.hp + ' HP left over</div></div>' +
+        '<div class="tag"><div class="tn"></div><div class="detail">' + row.w + ' won · ' + row.t + ' tied · ' + row.l + ' lost</div><div class="detail">' + row.animals + (row.animals === 1 ? ' animal' : ' animals') + ' · ' + row.hp + ' HP left over</div></div>' +
         '<div class="block" style="height:' + h + 'px;animation-delay:' + (0.3 + idx * 0.25) + 's">' + ordinalHtml(row.rank) + '</div>' +
         '<div class="hay">+' + row.hay + ' hay</div>';
       col.querySelector('.tn').textContent = t.name;
