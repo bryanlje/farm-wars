@@ -439,3 +439,43 @@ button, input, select { font: inherit; }
 .histover .htable td { padding: 6px 8px; border-top: 1px solid #e8dcc0; }
 .histover .htable .cur { background: #fff3d6; }
 .histover .hempty { padding: 40px 0; text-align: center; color: #7a6a52; font-size: 18px; }
+
+/* ============================ SEASON FINALE ============================ */
+.finale { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 38%, rgba(30,10,60,.25), rgba(10,4,30,.78) 75%); transition: background 1s; }
+.finale.hush { background: radial-gradient(ellipse at 50% 55%, rgba(0,0,0,.55), rgba(0,0,0,.92) 80%); }
+.finale.champ { background: radial-gradient(ellipse at 50% 45%, rgba(255,214,90,.28), rgba(40,12,70,.8) 78%); }
+.fin-rays { position: absolute; left: 50%; top: 52%; width: 2600px; height: 2600px; margin: -1300px 0 0 -1300px; opacity: 0; transition: opacity 1.2s;
+  background: repeating-conic-gradient(rgba(255,226,120,.22) 0 7deg, transparent 7deg 18deg); animation: spinrays 28s linear infinite; pointer-events: none; }
+.finale.champ .fin-rays { opacity: 1; }
+@keyframes spinrays { to { transform: rotate(360deg); } }
+.fin-head { position: absolute; left: 0; right: 0; top: 26px; margin: 0; text-align: center; font-size: 128px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; color: var(--gold); animation: bigPop .9s cubic-bezier(.3,1.5,.5,1) both; }
+.finale.champ .fin-head { animation: bigPop .9s both, headGlow 1s ease-in-out infinite alternate; }
+@keyframes headGlow { from { filter: drop-shadow(0 0 10px rgba(255,214,90,.5)); } to { filter: drop-shadow(0 0 34px rgba(255,214,90,1)); } }
+.fin-sub { position: absolute; left: 0; right: 0; top: 176px; text-align: center; font-size: 38px; font-weight: 800; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.5); animation: fadeIn 1s .6s both; }
+.fin-podium { position: absolute; left: 0; right: 0; top: 240px; bottom: 0; display: flex; justify-content: center; align-items: flex-end; gap: 40px; }
+.fcol { width: 440px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; opacity: 0; transform: translateY(80px) scale(.6); transition: opacity .5s, transform .8s cubic-bezier(.3,1.5,.5,1); }
+.fcol.show { opacity: 1; transform: none; }
+.fcol .tag { width: 100%; text-align: center; background: var(--cream); border: 8px solid var(--team); border-radius: 28px; padding: 12px 18px 14px; box-shadow: 0 10px 0 rgba(0,0,0,.25); }
+.fcol .tag .emb { display: inline-grid; place-items: center; width: 70px; height: 70px; border-radius: 50%; background: var(--team); color: #fff; font-size: 40px; font-weight: 900; }
+.fcol .tag .tn { font-size: 48px; font-weight: 900; line-height: 1.05; overflow-wrap: anywhere; }
+.fcol .tag .fhay { font-size: 58px; font-weight: 900; color: #7a4a1f; }
+.fcol .block { width: 100%; margin-top: 10px; border-radius: 22px 22px 0 0; background: var(--team); display: grid; place-items: center; color: #fff; font-size: 130px; font-weight: 900; box-shadow: inset 0 -12px 0 rgba(0,0,0,.2); }
+.fcol.r1 { width: 520px; }
+.fcol.r1 .tag { border-color: var(--gold); }
+.fcol.r1.show .tag { animation: champPulse 1.1s ease-in-out infinite alternate; }
+.fcol.r1 .tag .tn { font-size: 60px; }
+.fcol.r1 .tag .fhay { font-size: 72px; }
+@keyframes champPulse { from { box-shadow: 0 10px 0 rgba(0,0,0,.25), 0 0 20px rgba(255,214,90,.5); } to { box-shadow: 0 10px 0 rgba(0,0,0,.25), 0 0 70px rgba(255,214,90,1); } }
+.fcol .crown { font-size: 130px; color: var(--gold); filter: drop-shadow(0 6px 0 rgba(0,0,0,.3)); animation: bob 1.6s ease-in-out infinite; }
+.fcol .crown .ico { width: 1em; height: 1em; }
+.fin-rest { position: absolute; left: 0; right: 0; bottom: 96px; display: flex; justify-content: center; gap: 40px; font-size: 34px; font-weight: 800; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.5); }
+#confirm { position: fixed; inset: 0; z-index: 1400; display: grid; place-items: center; background: rgba(10,22,12,.78); }
+#confirm .ccard { width: 640px; max-width: 92vw; background: #fff8e6; color: #2b2a26; border: 8px solid #e0a526; border-radius: 28px; padding: 26px 32px 28px; text-align: center; box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+#confirm h2 { margin: 0 0 8px; font-size: 34px; }
+#confirm p { margin: 0 0 20px; font-size: 20px; color: #6a5a42; }
+#confirm .crow { display: flex; gap: 14px; justify-content: center; }
+#confirm button { border: 0; border-radius: 14px; padding: 13px 22px; font-size: 19px; font-weight: 800; cursor: pointer; background: #e8dcc0; color: #2b2a26; }
+#confirm button.go { background: #e0a526; color: #2b2000; }
+#confirm button:hover { filter: brightness(1.08); }
+#hostbar button.endseason { background: #e0a526; color: #2b2000; }
+#hostbar button.endseason:hover { background: #f0b83a; }

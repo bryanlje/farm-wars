@@ -42,11 +42,12 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
 
   // ---------------------------------------------------------------- title + choosing
   var pickCb = null;
-  S.title = function (round, teams, onPick) {
+  S.title = function (round, teams, onPick, roundNo) {
     pickCb = onPick || null;
     var n = el('div', 'title-scene');
     var sign = el('div', 'sign drop');
-    sign.innerHTML = '<div class="kicker">Round title</div><h1 class="outline"></h1><div class="clue"></div>';
+    sign.innerHTML = '<div class="kicker"></div><h1 class="outline"></h1><div class="clue"></div>';
+    sign.querySelector('.kicker').textContent = 'Round ' + (roundNo || 1);
     var h1 = sign.querySelector('h1');
     h1.textContent = round.title;
     h1.style.fontSize = Math.max(80, Math.min(160, Math.floor(1380 / (round.title.length * 0.7)))) + 'px';
@@ -206,6 +207,136 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     return n;
   };
   function ordinalHtml(r) { return r + (['th', 'st', 'nd', 'rd'][(r % 100 > 10 && r % 100 < 14) ? 0 : (r % 10 < 4 ? r % 10 : 0)]); }
+
+
+  // ---------------------------------------------------------------- season finale
+  /** The end-of-season celebration. Ranks teams by total hay (ties share a rank), then reveals
+   *  3rd -> 2nd -> 1st one at a time, building up to a champion moment with fireworks and confetti. */
+  S.finale = function (teams, hay, roundsPlayed, onShowEnd) {
+    var n = el('div', 'finale');
+    var rows = teams.map(function (t, i) { return { t: t, v: hay[i] || 0 }; }).sort(function (a, b) { return b.v - a.v; });
+    rows.forEach(function (r, i) { r.rank = (i > 0 && rows[i - 1].v === r.v) ? rows[i - 1].rank : i + 1; });
+    var podiumRows = rows.filter(function (r) { return r.rank <= 3; });
+    var rest = rows.filter(function (r) { return r.rank > 3; });
+
+    n.appendChild(el('div', 'fin-rays'));
+    n.appendChild(el('h2', 'fin-head outline', 'End of Farm Wars!'));
+    // n.appendChild(el('div', 'fin-sub', roundsPlayed + (roundsPlayed === 1 ? ' round' : ' rounds') + ' played'));
+
+    // visual order left to right: 2nd, 1st, 3rd (ties just keep their order)
+    var byRank = function (k) { return podiumRows.filter(function (r) { return r.rank === k; }); };
+    var order = byRank(2).concat(byRank(1), byRank(3));
+    var pod = el('div', 'fin-podium');
+    var cols = [];
+    order.forEach(function (r) {
+      var col = el('div', 'fcol r' + r.rank);
+      col.style.setProperty('--team', r.t.color);
+      var h = 240 + (3 - r.rank) * 110;   // 90px taller than before, because the floor moved down 90px: tops stay put
+      col.innerHTML = (r.rank === 1 ? '<div class="crown">' + UI.art.icon('trophy') + '</div>' : '') +
+        '<div class="tag"><div class="emb"></div><div class="tn"></div><div class="fhay"><span class="num">0</span> hay</div></div>' +
+        '<div class="block" style="height:' + h + 'px">' + ordinalHtml(r.rank) + '</div>';
+      col.querySelector('.emb').textContent = r.t.emblem;
+      col.querySelector('.tn').textContent = r.t.name;
+      col._row = r;
+      pod.appendChild(col);
+      cols.push(col);
+    });
+    n.appendChild(pod);
+    if (rest.length) {
+      var rr = el('div', 'fin-rest');
+      rr.innerHTML = rest.map(function (r) { return '<span>' + ordinalHtml(r.rank) + ' · <b class="rn"></b> · ' + r.v + ' hay</span>'; }).join('');
+      Array.prototype.forEach.call(rr.querySelectorAll('.rn'), function (b, i) { b.textContent = rest[i].t.name; });
+      n.appendChild(rr);
+    }
+    S.show(n);
+
+    // ---- the timeline (stops by itself if the scene is left)
+    function alive() { return n.isConnected; }
+    function later(ms, fn) { setTimeout(function () { if (alive()) fn(); }, ms); }
+    function countUp(col) {
+      var num = col.querySelector('.num'), to = col._row.v, t0 = Date.now(), dur = 1400;
+      (function tick() {
+        if (!alive()) return;
+        var p = Math.min(1, (Date.now() - t0) / dur);
+        num.textContent = (Math.round(to * p * 100) / 100).toString();
+        if (p < 1) requestAnimationFrame(tick); else num.textContent = String(to);
+      })();
+    }
+    function reveal(col) {
+      col.classList.add('show');
+      countUp(col);
+    }
+    /** one firework: whistle up, then a big double-ring burst (sound and picture line up) */
+    function firework(x, y, color, color2) {
+      UI.sound.play('firework', { delay: 0.45 });
+      later(450, function () {
+        UI.fx.burst(x, y, color, 28, 2.4);
+        setTimeout(function () { if (alive()) UI.fx.burst(x, y, color2, 18, 1.5); }, 130);
+      });
+    }
+    var PAL = ['#ffd23f', '#ff5a5f', '#4cc9f0', '#80ed99', '#f72585', '#ffffff', '#ff9f1c'];
+    function pal() { return PAL[Math.floor(Math.random() * PAL.length)]; }
+
+    // ---- the timeline: a drum roll before each reveal, each one longer and louder than the last
+    var t = 500;
+    [{ rk: 3, roll: 1600, vol: 0.7, boom: 0.7, crash: 0.5 }, { rk: 2, roll: 2400, vol: 0.95, boom: 0.9, crash: 0.8 }].forEach(function (st) {
+      var group = cols.filter(function (c) { return c._row.rank === st.rk; });
+      if (!group.length) return;
+      var at = t;
+      later(at, function () { UI.sound.play('roll', { dur: st.roll / 1000, vol: st.vol }); });
+      later(at + st.roll, function () {
+        group.forEach(reveal);
+        UI.sound.play('boom', { vol: st.boom });
+        UI.sound.play('crash', { vol: st.crash });
+        UI.fx.confetti(null, null, 50);
+        UI.fx.burst(960, 560, group[0]._row.t.color, 16, 1.6);
+      });
+      t = at + st.roll + 1900;
+    });
+
+    // first place: the longest, loudest build-up, then silence-to-explosion
+    var champs = cols.filter(function (c) { return c._row.rank === 1; });
+    var ROLL1 = 3800;
+    var VOLLEY = 14;   // how many fireworks in the closing volley (the music timing follows this automatically)
+    later(t, function () { n.classList.add('hush'); UI.sound.play('roll', { dur: ROLL1 / 1000, vol: 1.3 }); });
+    later(t + ROLL1, function () {
+      n.classList.remove('hush'); n.classList.add('champ');
+      champs.forEach(reveal);
+      UI.sound.play('boom', { vol: 1.3 });
+      UI.sound.play('crash', { vol: 1.3 });
+      UI.sound.play('fanfare');
+      UI.sound.play('reveal');
+      UI.fx.flash('#fff6c8', 800);
+      UI.fx.shake(16, 600);
+      UI.fx.confetti(null, null, 280);
+      setTimeout(function () { if (alive()) UI.sound.play('cheer'); }, 500);
+      // fireworks: a big opening show (about 5 seconds), then it stops. Nothing keeps repeating.
+      var when = 250, i;
+      for (i = 0; i < 10; i++) {
+        (function (w) {
+          later(w, function () { firework(160 + Math.random() * 1600, 110 + Math.random() * 400, pal(), pal()); });
+        })(when);
+        when += i < 4 ? 220 : 300;                 // a quick opening salvo, then a steady pace
+      }
+      // grand finale volley: VOLLEY bursts spread across the whole screen, 90ms apart
+      for (i = 0; i < VOLLEY; i++) {
+        (function (k) {
+          later(when + 300 + k * 90, function () {
+            var x = 120 + (k + 0.5) / VOLLEY * 1680 + (Math.random() - 0.5) * 120;   // left to right, with a bit of jitter
+            var y = 90 + Math.random() * 380;                                         // high in the sky, varied height
+            firework(x, y, pal(), pal());
+          });
+        })(i);
+      }
+      // a few more confetti waves, then it goes quiet
+      [1600, 3200].forEach(function (w) { later(w, function () { UI.fx.confetti(null, null, 110); }); });
+      later(when + 600, function () { UI.sound.play('cheer'); UI.fx.confetti(null, null, 160); });
+      // the music fades in when the last volley firework launches (its count is VOLLEY, set at the top of the timeline)
+      var showEnd = when + (VOLLEY - 1) * 90;   // launch time of the last volley firework
+      if (onShowEnd) later(showEnd, onShowEnd);
+    });
+    return n;
+  };
 
   // ---------------------------------------------------------------- season
   S.season = function (teams, hay, roundsPlayed) {

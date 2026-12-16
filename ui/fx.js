@@ -33,14 +33,14 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     },
 
     /** star burst at a point */
-    burst: function (x, y, color, count) {
+    burst: function (x, y, color, count, spread) {
       if (UI.time.skip || !layer) return;
       count = count || 9;
       for (var i = 0; i < count; i++) {
         var s = add('fx-star', UI.art.icon('star'), x, y);
         s.style.color = color || '#ffd23f';
-        var ang = (i / count) * Math.PI * 2 + rnd(-0.2, 0.2), dist = rnd(70, 150);
-        var size = rnd(0.6, 1.3);
+        var ang = (i / count) * Math.PI * 2 + rnd(-0.2, 0.2), dist = rnd(70, 150) * (spread || 1);
+        var size = rnd(0.6, 1.3) * (spread ? Math.sqrt(spread) : 1);
         anim(s, [
           { transform: 'translate(-50%,-50%) scale(0.2) rotate(0deg)', opacity: 1 },
           { transform: 'translate(calc(-50% + ' + Math.cos(ang) * dist + 'px), calc(-50% + ' + Math.sin(ang) * dist + 'px)) scale(' + size + ') rotate(' + rnd(-200, 200) + 'deg)', opacity: 0.9, offset: 0.6 },

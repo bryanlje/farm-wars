@@ -109,7 +109,8 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
   // ------------------------------------------------------------------ host bar
   var PRIMARY = {
     home: 'Show round title ▶', title: 'Reveal lineups ▶', lineups: 'Reveal the twist ▶', twist: 'Match schedule ▶',
-    schedule: 'Start match 1 ▶', battle: 'Fighting…', result: 'Next match ▶', standings: 'Hay scoreboard ▶', season: 'Next round ▶'
+    schedule: 'Start match 1 ▶', battle: 'Fighting…', result: 'Next match ▶', standings: 'Hay scoreboard ▶', season: 'Next round ▶',
+    finale: 'Back to Home ▶'
   };
 
   function renderBar() {
@@ -125,14 +126,21 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     bar.appendChild(h('button', { title: 'Menu (M)', onclick: toggleMenu }, '☰ Menu'));
     bar.appendChild(h('button', { title: 'Round history (H)', onclick: toggleHistory }, 'History'));
     bar.appendChild(h('button', { title: 'Base animal stats (A). Shows the stats before any twist', onclick: toggleStats }, 'Animal Stats'));
-    bar.appendChild(h('button', { title: 'Back one screen (←). Not available once lineups are revealed', onclick: goBack, disabled: !canGoBack() }, '◀'));
+    // Back only exists on screens where it can ever work; battle controls only on their own screens
+    if (phase === 'title' || phase === 'lineups' || phase === 'twist' || phase === 'schedule')
+      bar.appendChild(h('button', { title: 'Back one screen (←). Not available once lineups are revealed', onclick: goBack, disabled: !canGoBack() }, '◀'));
     bar.appendChild(h('button', { class: 'primary', onclick: advance, disabled: busy || phase === 'battle' }, label));
-    bar.appendChild(h('span', { class: 'sep' }));
-    bar.appendChild(h('button', { title: 'Pause / resume (P)', class: UI.time.paused ? 'on' : '', disabled: phase !== 'battle', onclick: togglePause }, UI.time.paused ? '▶ Resume' : '⏸ Pause'));
-    bar.appendChild(h('button', { title: 'Skip to the end of this fight (S)', disabled: phase !== 'battle', onclick: skip }, '⏭ Skip'));
-    bar.appendChild(h('button', { title: 'Replay this match (R)', disabled: phase !== 'result', onclick: replay }, '↺ Replay'));
-    bar.appendChild(h('button', { class: armed ? 'danger' : '', title: 'Go back to the title screen of this round. Lineups are kept so you can fix them.', disabled: phase === 'home', onclick: askRestart },
-      armed ? 'Really restart?' : '↻ Restart'));
+    var extra = [];
+    if (phase === 'battle') {
+      extra.push(h('button', { title: 'Pause / resume (P)', class: UI.time.paused ? 'on' : '', onclick: togglePause }, UI.time.paused ? '▶ Resume' : '⏸ Pause'));
+      extra.push(h('button', { title: 'Skip to the end of this fight (S)', onclick: skip }, '⏭ Skip'));
+    }
+    if (phase === 'result') extra.push(h('button', { title: 'Replay this match (R)', onclick: replay }, '↺ Replay'));
+    if (phase !== 'home' && phase !== 'finale')
+      extra.push(h('button', { class: armed ? 'danger' : '', title: 'Go back to the title screen of this round. Lineups are kept so you can fix them.', onclick: askRestart }, armed ? 'Really restart?' : '↻ Restart'));
+    if (phase === 'home' || phase === 'title')
+      extra.push(h('button', { class: 'endseason', title: 'End the season and show the final podium (asks first)', onclick: askEndSeason }, 'End Season'));
+    if (extra.length) { bar.appendChild(h('span', { class: 'sep' })); extra.forEach(function (b) { bar.appendChild(b); }); }
     bar.appendChild(h('span', { class: 'sep' }));
     bar.appendChild(spd);
     bar.appendChild(h('span', { class: 'sep' }));
@@ -176,7 +184,8 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
   // ------------------------------------------------------------------ the flow
   function setPhase(p) {
     phase = p; renderBar();
-    UI.music.setScreen(p, S.roundId);
+    if (p === 'finale') UI.music.silence();     // no music while the reveal plays; it fades in near the end (see toFinale)
+    else UI.music.setScreen(p, S.roundId);
     if (p === 'battle') hideBar(); else if (p === 'result') showBar();
     if ($('menu').classList.contains('open')) buildMenu();
   }
@@ -198,6 +207,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
           break;
         case 'standings': toSeason(); break;
         case 'season': toHome(true); break;
+        case 'finale': toHome(false); break;
       }
     } finally { busy = false; renderBar(); }
   }
@@ -223,7 +233,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     UI.backdrop.setTheme($('stage'), round().theme);   // the round's look starts here (title card)
     UI.fx.clear();
     UI.sound.play('drum');
-    SC.title(round(), teams(), openBuilder);
+    SC.title(round(), teams(), openBuilder, S.roundsPlayed + 1);
     setPhase('title');
     // setTimeout(function () { if (phase === 'title') toast('Teams are choosing. Click a team card (or use the menu) to build its lineup.'); }, 900);
   }
@@ -340,6 +350,35 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     setPhase('season');
   }
 
+  // ------------------------------------------------------------------ end of season
+  function closeConfirm() { var c = $('confirm'); if (c) c.remove(); }
+  /** a simple "are you sure?" card (no browser pop-ups on the projector) */
+  function askEndSeason() {
+    if (phase !== 'home' && phase !== 'title') return;
+    if ($('confirm')) return;
+    if (!S.roundsPlayed) { toast('No rounds have been scored yet, so there is no season to end.'); return; }
+    var c = h('div', { id: 'confirm', onclick: function (e) { if (e.target === c) closeConfirm(); } },
+      h('div', { class: 'ccard' },
+        h('h2', null, 'End the season?'),
+        h('p', null, 'This shows the final podium based on total hay'),
+        h('p', null, '(' + S.roundsPlayed + (S.roundsPlayed === 1 ? ' round' : ' rounds') + ' played).'),
+        h('div', { class: 'crow' },
+          h('button', { onclick: closeConfirm }, 'Not yet'),
+          h('button', { class: 'go', onclick: function () { closeConfirm(); toFinale(); } }, '🏆 Yes, end the season'))));
+    document.body.appendChild(c);
+  }
+  function toFinale() {
+    if (phase !== 'home' && phase !== 'title') return;
+    UI.backdrop.setTheme($('stage'), 'meadow');
+    UI.fx.clear();
+    closeMenu();
+    SC.finale(teams(), S.hay.slice(0, S.teamCount), S.roundsPlayed, function () {
+      if (phase === 'finale') UI.music.setScreen('finale', S.roundId, { fadeIn: 1500 });   // quick fade-in as the fireworks finish
+    });
+    setPhase('finale');
+    hideBar();
+  }
+
   // ------------------------------------------------------------------ restart this round
   /** two clicks within 3.5 seconds: the first arms the button, the second does it (no pop-up dialogs on the projector) */
   function askRestart() {
@@ -440,7 +479,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
 
     // --- round
     m.appendChild(h('h3', null, 'Round'));
-    var sel = h('select', { onchange: function (e) { S.roundId = e.target.value; save(); buildMenu(); if (phase === 'title') { UI.backdrop.setTheme($('stage'), round().theme); SC.title(round(), teams(), openBuilder); } } });
+    var sel = h('select', { onchange: function (e) { S.roundId = e.target.value; save(); buildMenu(); if (phase === 'title') { UI.backdrop.setTheme($('stage'), round().theme); SC.title(round(), teams(), openBuilder, S.roundsPlayed + 1); } } });
     D.rounds.forEach(function (r, i) { sel.appendChild(h('option', { value: r.id }, (i + 1) + '. ' + r.title)); });
     sel.value = S.roundId;
     sel.disabled = !(phase === 'home' || phase === 'title');
@@ -532,8 +571,8 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     UI.sound.unlock(); UI.music.unlock();    // any key press counts as the "first interaction" browsers require before audio
     var tag = (e.target && e.target.tagName || '').toLowerCase();
     var typing = tag === 'input' || tag === 'select' || tag === 'textarea';
-    if (e.key === 'Escape') { if (UI.history.isOpen()) UI.history.close(); else if (UI.builder.isOpen()) UI.builder.close(false); else closeMenu(); return; }
-    if (typing || UI.builder.isOpen()) return;
+    if (e.key === 'Escape') { if ($('confirm')) closeConfirm(); else if (UI.history.isOpen()) UI.history.close(); else if (UI.builder.isOpen()) UI.builder.close(false); else closeMenu(); return; }
+    if (typing || UI.builder.isOpen() || $('confirm')) return;
     if (UI.history.isOpen()) {                 // while the history is open it owns the keyboard (Space must not advance the show)
       var hk = e.key.toLowerCase();
       if (hk === 'h') UI.history.close();

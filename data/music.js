@@ -33,7 +33,7 @@ FW.data.music = {
 
   /* PER-TRACK LEVEL: make a loud track quieter so all songs sit at a similar loudness.
    * 1 = full (the default for any file not listed), 0.5 = half as loud, 0 = silent.
-   * It can only turn a track DOWN (browsers cap volume at 1), so set your quietest track to 1 and
+   * It can only turn a track DOWN (browsers cap volume at 1), so set your quietest tramck to 1 and
    * scale the louder ones below it. The 🎵 slider in the menu scales everything on top of this. */
   trackVolume: {
     'glorious_day.mp3': 0.35,
@@ -55,7 +55,8 @@ FW.data.music = {
     battle:    'battle',    // the fight itself
     result:    'keep',      // "TEAM WINS!" after a fight (keep = battle music carries on)
     standings: 'keep',   // round standings
-    season:    'keep'    // season hay totals
+    season:    'keep',   // season hay totals
+    finale:    'battle'    // End Season celebration. Add a playlist above (e.g. finale: ['...mp3']) and set this to its name
   },
 
   /* PER-ROUND OVERRIDES (optional). Use a round's id from data/rounds.js, then only list the screens

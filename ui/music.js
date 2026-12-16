@@ -12,6 +12,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
   var enabled = true, muted = false, unlocked = false;   // enabled = the 🎵 preference; muted = the master 🔊 mute (silences music without changing the preference)
   function active() { return enabled && !muted; }
   var cur = null;            // { list, name, order, i, el, vol }
+  var wantedFade = null;
   var wanted = null;         // playlist name we should be playing (remembered until audio is unlocked)
   var ducking = 1, duckTimer = null;
   var userVol = null;        // host's slider setting (0..1); null = use the volume in data/music.js
@@ -74,7 +75,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     else ramp(el, target(el), firstFade == null ? fade() : firstFade);
   }
 
-  function start(name) {
+  function start(name, fadeIn) {
     var list = (cfg().playlists || {})[name];
     var old = cur;
     if (!Array.isArray(list) || !list.length) { cur = null; stop(old, fade()); return; }
@@ -82,7 +83,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
     var first = lastPlayed[name] == null ? 0 : (lastPlayed[name] + 1) % list.length;
     cur = { list: list.slice(), name: name, i: first, el: null, dead: false };
     stop(old, fade());
-    playTrack(cur);
+    playTrack(cur, fadeIn);
   }
 
   function resolve(phase, roundId) {
@@ -91,18 +92,23 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
   }
 
   /** the screen changed: switch playlists if this screen wants a different one */
-  function setScreen(phase, roundId) {
+  function setScreen(phase, roundId, opts) {
     var want = resolve(phase, roundId);
     if (want === 'keep' || want === undefined) return;
     wanted = want || null;
+    wantedFade = opts && opts.fadeIn != null ? opts.fadeIn : null;   // optional one-off fade-in length (ms)
     apply();
   }
+
+  /** fade everything out and stay silent until the next setScreen */
+  function silence() { wanted = null; wantedFade = null; apply(); }
 
   function apply() {
     if (!active() || !unlocked) return;
     if (!wanted) { if (cur) { var o = cur; cur = null; stop(o, fade()); } return; }
     if (cur && cur.name === wanted && !cur.dead) return;      // same playlist: carry on
-    start(wanted);
+    var f = wantedFade; wantedFade = null;
+    start(wanted, f == null ? undefined : f);
   }
 
   function sync() {
@@ -118,6 +124,7 @@ window.FW = window.FW || { data: {}, engine: {}, ui: {} };
 
   UI.music = {
     setScreen: setScreen,
+    silence: silence,
     unlock: function () { if (unlocked) return; unlocked = true; apply(); },
     isEnabled: function () { return enabled; },
     volume: function () { return baseVol(); },
