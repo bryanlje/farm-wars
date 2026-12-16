@@ -26,6 +26,7 @@ FW.data.music = {
     twist:   ['sneaky_tactics.mp3'],                          // e.g. ['mystery-sting.mp3']
     battle:  ['glorious_day.mp3', 'this_is_amazing_grace.mp3'],                          // e.g. ['fight-theme.mp3', 'boss-battle.mp3']
     results: ['glorious_day.mp3', 'this_is_amazing_grace.mp3'],                          // e.g. ['victory-lap.mp3']
+    finale:  ['nothing_is_impossible.mp3'],
 
     /* optional special playlists you can point a round at (see byRound below) */
     // storm:  ['thunder-drums.mp3'],
@@ -38,6 +39,7 @@ FW.data.music = {
   trackVolume: {
     'glorious_day.mp3': 0.35,
     'this_is_amazing_grace.mp3': 0.5,
+    'nothing_is_impossible.mp3': 0.4,
     'sneaky_tactics.mp3': 1,
   },
 
@@ -56,7 +58,7 @@ FW.data.music = {
     result:    'keep',      // "TEAM WINS!" after a fight (keep = battle music carries on)
     standings: 'keep',   // round standings
     season:    'keep',   // season hay totals
-    finale:    'battle'    // End Season celebration. Add a playlist above (e.g. finale: ['...mp3']) and set this to its name
+    finale:    'finale'    // End Season celebration. Add a playlist above (e.g. finale: ['...mp3']) and set this to its name
   },
 
   /* PER-ROUND OVERRIDES (optional). Use a round's id from data/rounds.js, then only list the screens
